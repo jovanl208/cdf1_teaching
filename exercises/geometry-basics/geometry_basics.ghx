@@ -49,10 +49,10 @@
             <chunk name="Projection">
               <items count="2">
                 <item name="Target" type_name="gh_drawing_point" type_code="30">
-                  <X>1112</X>
-                  <Y>379</Y>
+                  <X>2</X>
+                  <Y>-838</Y>
                 </item>
-                <item name="Zoom" type_name="gh_single" type_code="5">0.91351116</item>
+                <item name="Zoom" type_name="gh_single" type_code="5">1.730104</item>
               </items>
             </chunk>
             <chunk name="Views">
@@ -83,7 +83,7 @@
                 <item name="Author" type_name="gh_string" type_code="10">Robert McNeel &amp; Associates</item>
                 <item name="Id" type_name="gh_guid" type_code="9">00000000-0000-0000-0000-000000000000</item>
                 <item name="Name" type_name="gh_string" type_code="10">Grasshopper</item>
-                <item name="Version" type_name="gh_string" type_code="10">8.33.26188.13001</item>
+                <item name="Version" type_name="gh_string" type_code="10">8.36.26293.11001</item>
               </items>
             </chunk>
             <chunk name="Library" index="1">
@@ -91,16 +91,16 @@
                 <item name="Author" type_name="gh_string" type_code="10">Robert McNeel &amp; Associates</item>
                 <item name="Id" type_name="gh_guid" type_code="9">00000000-0000-0000-0000-000000000000</item>
                 <item name="Name" type_name="gh_string" type_code="10">Grasshopper</item>
-                <item name="Version" type_name="gh_string" type_code="10">8.33.26188.13001</item>
+                <item name="Version" type_name="gh_string" type_code="10">8.36.26293.11001</item>
               </items>
             </chunk>
           </chunks>
         </chunk>
         <chunk name="DefinitionObjects">
           <items count="1">
-            <item name="ObjectCount" type_name="gh_int32" type_code="3">31</item>
+            <item name="ObjectCount" type_name="gh_int32" type_code="3">42</item>
           </items>
-          <chunks count="31">
+          <chunks count="42">
             <chunk name="Object" index="0">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
@@ -354,10 +354,10 @@
                     <chunk name="ScriptEditor">
                       <items count="1">
                         <item name="StartBounds" type_name="gh_drawing_rectangle" type_code="34">
-                          <X>722</X>
-                          <Y>10</Y>
+                          <X>233</X>
+                          <Y>15</Y>
                           <W>688</W>
-                          <H>869</H>
+                          <H>816</H>
                         </item>
                       </items>
                     </chunk>
@@ -627,14 +627,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>417</X>
-                          <Y>369</Y>
+                          <X>488</X>
+                          <Y>365</Y>
                           <W>88</W>
                           <H>20</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                          <X>417.4166</X>
-                          <Y>369.01727</Y>
+                          <X>488.05447</X>
+                          <Y>365.46765</Y>
                         </item>
                       </items>
                     </chunk>
@@ -661,14 +661,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>539</X>
-                          <Y>331</Y>
+                          <X>628</X>
+                          <Y>315</Y>
                           <W>48</W>
                           <H>65</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                          <X>573</X>
-                          <Y>364</Y>
+                          <X>662</X>
+                          <Y>348</Y>
                         </item>
                       </items>
                     </chunk>
@@ -680,7 +680,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <item name="Name" type_name="gh_string" type_code="10">Geometry</item>
                         <item name="NickName" type_name="gh_string" type_code="10">G</item>
                         <item name="Optional" type_name="gh_bool" type_code="1">false</item>
-                        <item name="Source" index="0" type_name="gh_guid" type_code="9">cd4a3fd3-c35a-4748-9b44-6bfe29ea7404</item>
+                        <item name="Source" index="0" type_name="gh_guid" type_code="9">0a527e3b-3435-4198-92d8-a52e53289c13</item>
                         <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
                         <item name="WireDisplay" type_name="gh_int32" type_code="3">1</item>
                       </items>
@@ -688,14 +688,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <chunk name="Attributes">
                           <items count="2">
                             <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                              <X>541</X>
-                              <Y>333</Y>
+                              <X>630</X>
+                              <Y>317</Y>
                               <W>17</W>
                               <H>30</H>
                             </item>
                             <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                              <X>551</X>
-                              <Y>348.25</Y>
+                              <X>640</X>
+                              <Y>332.25</Y>
                             </item>
                           </items>
                         </chunk>
@@ -715,14 +715,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <chunk name="Attributes">
                           <items count="2">
                             <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                              <X>541</X>
-                              <Y>363</Y>
+                              <X>630</X>
+                              <Y>347</Y>
                               <W>17</W>
                               <H>31</H>
                             </item>
                             <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                              <X>551</X>
-                              <Y>378.75</Y>
+                              <X>640</X>
+                              <Y>362.75</Y>
                             </item>
                           </items>
                         </chunk>
@@ -1026,14 +1026,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>124</X>
-                          <Y>617</Y>
+                          <X>108</X>
+                          <Y>615</Y>
                           <W>181</W>
                           <H>66</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                          <X>200</X>
-                          <Y>650</Y>
+                          <X>184</X>
+                          <Y>648</Y>
                         </item>
                       </items>
                     </chunk>
@@ -1068,14 +1068,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                             <chunk name="Attributes">
                               <items count="2">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>126</X>
-                                  <Y>619</Y>
+                                  <X>110</X>
+                                  <Y>617</Y>
                                   <W>59</W>
                                   <H>31</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>157</X>
-                                  <Y>634.5</Y>
+                                  <X>141</X>
+                                  <Y>632.5</Y>
                                 </item>
                               </items>
                             </chunk>
@@ -1108,14 +1108,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                             <chunk name="Attributes">
                               <items count="2">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>126</X>
-                                  <Y>650</Y>
+                                  <X>110</X>
+                                  <Y>648</Y>
                                   <W>59</W>
                                   <H>31</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>157</X>
-                                  <Y>665.5</Y>
+                                  <X>141</X>
+                                  <Y>663.5</Y>
                                 </item>
                               </items>
                             </chunk>
@@ -1140,14 +1140,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                             <chunk name="Attributes">
                               <items count="2">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>215</X>
-                                  <Y>619</Y>
+                                  <X>199</X>
+                                  <Y>617</Y>
                                   <W>88</W>
                                   <H>31</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>259</X>
-                                  <Y>634.5</Y>
+                                  <X>243</X>
+                                  <Y>632.5</Y>
                                 </item>
                               </items>
                             </chunk>
@@ -1172,14 +1172,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                             <chunk name="Attributes">
                               <items count="2">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>215</X>
-                                  <Y>650</Y>
+                                  <X>199</X>
+                                  <Y>648</Y>
                                   <W>88</W>
                                   <H>31</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>259</X>
-                                  <Y>665.5</Y>
+                                  <X>243</X>
+                                  <Y>663.5</Y>
                                 </item>
                               </items>
                             </chunk>
@@ -1194,10 +1194,11 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                       </chunks>
                     </chunk>
                     <chunk name="Script">
-                      <items count="4">
+                      <items count="5">
                         <item name="MarshGuids" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshInputs" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshOutputs" type_name="gh_bool" type_code="1">true</item>
+                        <item name="Text" type_name="gh_string" type_code="10">ZnJvbSBjZGYgaW1wb3J0IGJvb2xlYW5fZGlmZmVyZW5jZQ0KDQojIGNhbGwgZnVuY3Rpb24NCnJlc3VsdF9nZW9tZXRyeSA9IGJvb2xlYW5fZGlmZmVyZW5jZShteV9jb25lLCBteV9zcGhlcmUp</item>
                         <item name="Title" type_name="gh_string" type_code="10">boolean</item>
                       </items>
                       <chunks count="1">
@@ -1212,10 +1213,10 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="ScriptEditor">
                       <items count="1">
                         <item name="StartBounds" type_name="gh_drawing_rectangle" type_code="34">
-                          <X>247</X>
-                          <Y>191</Y>
+                          <X>-25600</X>
+                          <Y>-25600</Y>
                           <W>550</W>
-                          <H>596</H>
+                          <H>646</H>
                         </item>
                       </items>
                     </chunk>
@@ -1457,17 +1458,18 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                   </items>
                   <chunks count="4">
                     <chunk name="Attributes">
-                      <items count="2">
+                      <items count="3">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>224</X>
-                          <Y>764</Y>
+                          <X>222</X>
+                          <Y>742</Y>
                           <W>160</W>
                           <H>112</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                          <X>300</X>
-                          <Y>820</Y>
+                          <X>298</X>
+                          <Y>798</Y>
                         </item>
+                        <item name="Selected" type_name="gh_bool" type_code="1">true</item>
                       </items>
                     </chunk>
                     <chunk name="ParameterData">
@@ -1499,17 +1501,18 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           </items>
                           <chunks count="2">
                             <chunk name="Attributes">
-                              <items count="2">
+                              <items count="3">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>226</X>
-                                  <Y>766</Y>
+                                  <X>224</X>
+                                  <Y>744</Y>
                                   <W>59</W>
                                   <H>36</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>257</X>
-                                  <Y>784</Y>
+                                  <X>255</X>
+                                  <Y>762</Y>
                                 </item>
+                                <item name="Selected" type_name="gh_bool" type_code="1">true</item>
                               </items>
                             </chunk>
                             <chunk name="ConverterData">
@@ -1538,17 +1541,18 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           </items>
                           <chunks count="2">
                             <chunk name="Attributes">
-                              <items count="2">
+                              <items count="3">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>226</X>
-                                  <Y>802</Y>
+                                  <X>224</X>
+                                  <Y>780</Y>
                                   <W>59</W>
                                   <H>36</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>257</X>
-                                  <Y>820</Y>
+                                  <X>255</X>
+                                  <Y>798</Y>
                                 </item>
+                                <item name="Selected" type_name="gh_bool" type_code="1">true</item>
                               </items>
                             </chunk>
                             <chunk name="ConverterData">
@@ -1577,17 +1581,18 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           </items>
                           <chunks count="2">
                             <chunk name="Attributes">
-                              <items count="2">
+                              <items count="3">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>226</X>
-                                  <Y>838</Y>
+                                  <X>224</X>
+                                  <Y>816</Y>
                                   <W>59</W>
                                   <H>36</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>257</X>
-                                  <Y>856</Y>
+                                  <X>255</X>
+                                  <Y>834</Y>
                                 </item>
+                                <item name="Selected" type_name="gh_bool" type_code="1">true</item>
                               </items>
                             </chunk>
                             <chunk name="ConverterData">
@@ -1609,17 +1614,18 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           </items>
                           <chunks count="1">
                             <chunk name="Attributes">
-                              <items count="2">
+                              <items count="3">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>315</X>
-                                  <Y>766</Y>
+                                  <X>313</X>
+                                  <Y>744</Y>
                                   <W>67</W>
                                   <H>54</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>348.5</X>
-                                  <Y>793</Y>
+                                  <X>346.5</X>
+                                  <Y>771</Y>
                                 </item>
+                                <item name="Selected" type_name="gh_bool" type_code="1">true</item>
                               </items>
                             </chunk>
                           </chunks>
@@ -1641,17 +1647,18 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           </items>
                           <chunks count="2">
                             <chunk name="Attributes">
-                              <items count="2">
+                              <items count="3">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>315</X>
-                                  <Y>820</Y>
+                                  <X>313</X>
+                                  <Y>798</Y>
                                   <W>67</W>
                                   <H>54</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>348.5</X>
-                                  <Y>847</Y>
+                                  <X>346.5</X>
+                                  <Y>825</Y>
                                 </item>
+                                <item name="Selected" type_name="gh_bool" type_code="1">true</item>
                               </items>
                             </chunk>
                             <chunk name="ConverterData">
@@ -1684,10 +1691,10 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="ScriptEditor">
                       <items count="1">
                         <item name="StartBounds" type_name="gh_drawing_rectangle" type_code="34">
-                          <X>754</X>
-                          <Y>647</Y>
+                          <X>594</X>
+                          <Y>17</Y>
                           <W>550</W>
-                          <H>649</H>
+                          <H>699</H>
                         </item>
                       </items>
                     </chunk>
@@ -1714,14 +1721,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>21</X>
-                          <Y>846</Y>
+                          <X>19</X>
+                          <Y>825</Y>
                           <W>161</W>
                           <H>20</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                          <X>21.080513</X>
-                          <Y>846.72406</Y>
+                          <X>19.720512</X>
+                          <Y>825.64404</Y>
                         </item>
                       </items>
                     </chunk>
@@ -1733,7 +1740,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <item name="Max" type_name="gh_double" type_code="6">10</item>
                         <item name="Min" type_name="gh_double" type_code="6">1</item>
                         <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">2</item>
+                        <item name="Value" type_name="gh_double" type_code="6">1</item>
                       </items>
                     </chunk>
                   </chunks>
@@ -1759,14 +1766,14 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>19</X>
-                          <Y>810</Y>
+                          <X>18</X>
+                          <Y>789</Y>
                           <W>173</W>
                           <H>20</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                          <X>19.363274</X>
-                          <Y>810.6442</Y>
+                          <X>18.003273</X>
+                          <Y>789.5642</Y>
                         </item>
                       </items>
                     </chunk>
@@ -1778,7 +1785,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <item name="Max" type_name="gh_double" type_code="6">10</item>
                         <item name="Min" type_name="gh_double" type_code="6">1</item>
                         <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">3</item>
+                        <item name="Value" type_name="gh_double" type_code="6">4</item>
                       </items>
                     </chunk>
                   </chunks>
@@ -1860,7 +1867,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <item name="Name" type_name="gh_string" type_code="10">Geometry</item>
                         <item name="NickName" type_name="gh_string" type_code="10">G</item>
                         <item name="Optional" type_name="gh_bool" type_code="1">false</item>
-                        <item name="Source" index="0" type_name="gh_guid" type_code="9">e42f9102-097d-43be-b4f1-714a8dcd0358</item>
+                        <item name="Source" index="0" type_name="gh_guid" type_code="9">d561e2e0-f172-482e-8343-cf1c3a127470</item>
                         <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
                         <item name="WireDisplay" type_name="gh_int32" type_code="3">1</item>
                       </items>
@@ -2003,7 +2010,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
               <chunks count="1">
                 <chunk name="Container">
                   <items count="14">
-                    <item name="Description" type_name="gh_string" type_code="10">Python 3 scripting component</item>
+                    <item name="Description" type_name="gh_string" type_code="10"></item>
                     <item name="GraftStandardOutputLines" type_name="gh_bool" type_code="1">true</item>
                     <item name="InstanceGuid" type_name="gh_guid" type_code="9">441fa213-d0f1-4574-ac73-626a15168253</item>
                     <item name="MarshGuids" type_name="gh_bool" type_code="1">true</item>
@@ -2128,10 +2135,10 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <chunk name="ScriptEditor">
                       <items count="1">
                         <item name="StartBounds" type_name="gh_drawing_rectangle" type_code="34">
-                          <X>574</X>
-                          <Y>140</Y>
-                          <W>549</W>
-                          <H>650</H>
+                          <X>401</X>
+                          <Y>16</Y>
+                          <W>548</W>
+                          <H>700</H>
                         </item>
                       </items>
                     </chunk>
@@ -2156,7 +2163,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <item name="Optional" type_name="gh_bool" type_code="1">false</item>
                     <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
                   </items>
-                  <chunks count="1">
+                  <chunks count="2">
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
@@ -2170,6 +2177,27 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           <Y>-96.67122</Y>
                         </item>
                       </items>
+                    </chunk>
+                    <chunk name="PersistentData">
+                      <items count="1">
+                        <item name="Count" type_name="gh_int32" type_code="3">1</item>
+                      </items>
+                      <chunks count="1">
+                        <chunk name="Branch" index="0">
+                          <items count="2">
+                            <item name="Count" type_name="gh_int32" type_code="3">1</item>
+                            <item name="Path" type_name="gh_string" type_code="10">{0}</item>
+                          </items>
+                          <chunks count="1">
+                            <chunk name="Item" index="0">
+                              <items count="2">
+                                <item name="null_string" type_name="gh_bool" type_code="1">false</item>
+                                <item name="string" type_name="gh_string" type_code="10">C:\Users\Jovan\workspace\cdf1_teaching\src\</item>
+                              </items>
+                            </chunk>
+                          </chunks>
+                        </chunk>
+                      </chunks>
                     </chunk>
                   </chunks>
                 </chunk>
@@ -2263,7 +2291,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
               <chunks count="1">
                 <chunk name="Container">
                   <items count="14">
-                    <item name="Description" type_name="gh_string" type_code="10">Python 3 scripting component</item>
+                    <item name="Description" type_name="gh_string" type_code="10"></item>
                     <item name="GraftStandardOutputLines" type_name="gh_bool" type_code="1">true</item>
                     <item name="InstanceGuid" type_name="gh_guid" type_code="9">2e2a3e48-5901-4dbe-a315-227cc39a85fe</item>
                     <item name="MarshGuids" type_name="gh_bool" type_code="1">true</item>
@@ -2278,13 +2306,13 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                     <item name="UsingScriptOutputParam" type_name="gh_bool" type_code="1">false</item>
                     <item name="UsingStandardOutputParam" type_name="gh_bool" type_code="1">true</item>
                   </items>
-                  <chunks count="3">
+                  <chunks count="4">
                     <chunk name="Attributes">
                       <items count="2">
                         <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>162</X>
+                          <X>157</X>
                           <Y>457</Y>
-                          <W>72</W>
+                          <W>113</W>
                           <H>57</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
@@ -2304,69 +2332,71 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                       </items>
                       <chunks count="4">
                         <chunk name="InputParam" index="0">
-                          <items count="12">
+                          <items count="13">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Description" type_name="gh_string" type_code="10">rhinoscriptsyntax geometry</item>
+                            <item name="Description" type_name="gh_string" type_code="10">Converts to collection of three-dimensional points</item>
                             <item name="InstanceGuid" type_name="gh_guid" type_code="9">51cb94ea-f32a-4b15-8cff-ae6d6ed7a26a</item>
-                            <item name="Name" type_name="gh_string" type_code="10">x</item>
-                            <item name="NickName" type_name="gh_string" type_code="10">x</item>
+                            <item name="Name" type_name="gh_string" type_code="10">pt</item>
+                            <item name="NickName" type_name="gh_string" type_code="10">pt</item>
                             <item name="Optional" type_name="gh_bool" type_code="1">true</item>
                             <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
                             <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
                             <item name="ShowTypeHints" type_name="gh_bool" type_code="1">true</item>
-                            <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
+                            <item name="Source" index="0" type_name="gh_guid" type_code="9">f0d8cdb6-dac6-4f86-abd5-a1e74dbbc279</item>
+                            <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
                             <item name="ToolTip" type_name="gh_string" type_code="10"></item>
-                            <item name="TypeHintID" type_name="gh_guid" type_code="9">1c282eeb-dd16-439f-94e4-7d92b542fe8b</item>
+                            <item name="TypeHintID" type_name="gh_guid" type_code="9">e1937b56-b1da-4c12-8bd8-e34ee81746ef</item>
                           </items>
                           <chunks count="2">
                             <chunk name="Attributes">
                               <items count="2">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>164</X>
+                                  <X>159</X>
                                   <Y>459</Y>
-                                  <W>12</W>
+                                  <W>17</W>
                                   <H>26</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>171.5</X>
+                                  <X>169</X>
                                   <Y>472.25</Y>
                                 </item>
                               </items>
                             </chunk>
                             <chunk name="ConverterData">
                               <items count="2">
-                                <item name="AssemblyName" type_name="gh_string" type_code="10">System.Private.CoreLib</item>
-                                <item name="TypeName" type_name="gh_string" type_code="10">System.Object</item>
+                                <item name="AssemblyName" type_name="gh_string" type_code="10">RhinoCommon</item>
+                                <item name="TypeName" type_name="gh_string" type_code="10">Rhino.Geometry.Point3d</item>
                               </items>
                             </chunk>
                           </chunks>
                         </chunk>
                         <chunk name="InputParam" index="1">
-                          <items count="12">
+                          <items count="13">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Description" type_name="gh_string" type_code="10">rhinoscriptsyntax geometry</item>
+                            <item name="Description" type_name="gh_string" type_code="10">Converts to collection of floating point numbers</item>
                             <item name="InstanceGuid" type_name="gh_guid" type_code="9">83e1b827-e65e-4ec4-9ec1-4bf8113f9acb</item>
-                            <item name="Name" type_name="gh_string" type_code="10">y</item>
-                            <item name="NickName" type_name="gh_string" type_code="10">y</item>
+                            <item name="Name" type_name="gh_string" type_code="10">r</item>
+                            <item name="NickName" type_name="gh_string" type_code="10">r</item>
                             <item name="Optional" type_name="gh_bool" type_code="1">true</item>
                             <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
                             <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
                             <item name="ShowTypeHints" type_name="gh_bool" type_code="1">true</item>
-                            <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
+                            <item name="Source" index="0" type_name="gh_guid" type_code="9">40226251-04e2-4790-98bd-52cbfb7ca460</item>
+                            <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
                             <item name="ToolTip" type_name="gh_string" type_code="10"></item>
-                            <item name="TypeHintID" type_name="gh_guid" type_code="9">1c282eeb-dd16-439f-94e4-7d92b542fe8b</item>
+                            <item name="TypeHintID" type_name="gh_guid" type_code="9">9d51e32e-c038-4352-9554-f4137ca91b9a</item>
                           </items>
                           <chunks count="2">
                             <chunk name="Attributes">
                               <items count="2">
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>164</X>
+                                  <X>159</X>
                                   <Y>485</Y>
-                                  <W>12</W>
+                                  <W>17</W>
                                   <H>27</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>171.5</X>
+                                  <X>169</X>
                                   <Y>498.75</Y>
                                 </item>
                               </items>
@@ -2374,7 +2404,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                             <chunk name="ConverterData">
                               <items count="2">
                                 <item name="AssemblyName" type_name="gh_string" type_code="10">System.Private.CoreLib</item>
-                                <item name="TypeName" type_name="gh_string" type_code="10">System.Object</item>
+                                <item name="TypeName" type_name="gh_string" type_code="10">System.Double</item>
                               </items>
                             </chunk>
                           </chunks>
@@ -2394,11 +2424,11 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
                                   <X>206</X>
                                   <Y>459</Y>
-                                  <W>26</W>
+                                  <W>62</W>
                                   <H>26</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>219</X>
+                                  <X>237</X>
                                   <Y>472.25</Y>
                                 </item>
                               </items>
@@ -2410,8 +2440,8 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">false</item>
                             <item name="Description" type_name="gh_string" type_code="10">rhinoscriptsyntax geometry</item>
                             <item name="InstanceGuid" type_name="gh_guid" type_code="9">db467d9f-4dea-4e45-bfea-2748a537cef3</item>
-                            <item name="Name" type_name="gh_string" type_code="10">a</item>
-                            <item name="NickName" type_name="gh_string" type_code="10">a</item>
+                            <item name="Name" type_name="gh_string" type_code="10">my_sphere</item>
+                            <item name="NickName" type_name="gh_string" type_code="10">my_sphere</item>
                             <item name="Optional" type_name="gh_bool" type_code="1">false</item>
                             <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
                             <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
@@ -2426,11 +2456,11 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                                 <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
                                   <X>206</X>
                                   <Y>485</Y>
-                                  <W>26</W>
+                                  <W>62</W>
                                   <H>27</H>
                                 </item>
                                 <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>219</X>
+                                  <X>237</X>
                                   <Y>498.75</Y>
                                 </item>
                               </items>
@@ -2450,7 +2480,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                         <item name="MarshGuids" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshInputs" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshOutputs" type_name="gh_bool" type_code="1">true</item>
-                        <item name="Text" type_name="gh_string" type_code="10">IiIiR3Jhc3Nob3BwZXIgU2NyaXB0IiIiDQphID0gIkhlbGxvIFB5dGhvbiAzIGluIEdyYXNzaG9wcGVyISINCnByaW50KGEpDQo=</item>
+                        <item name="Text" type_name="gh_string" type_code="10">ZnJvbSBjZGYgaW1wb3J0IGNyZWF0ZV9zcGhlcmUNCg0KIyBjYWxsIGZ1bmN0aW9uDQpteV9zcGhlcmUgPSBjcmVhdGVfc3BoZXJlKGNlbnRlcj1wdCwgcmFkaXVzPXIp</item>
                         <item name="Title" type_name="gh_string" type_code="10">sphere</item>
                       </items>
                       <chunks count="1">
@@ -2461,6 +2491,16 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                           </items>
                         </chunk>
                       </chunks>
+                    </chunk>
+                    <chunk name="ScriptEditor">
+                      <items count="1">
+                        <item name="StartBounds" type_name="gh_drawing_rectangle" type_code="34">
+                          <X>-25600</X>
+                          <Y>-25600</Y>
+                          <W>550</W>
+                          <H>649</H>
+                        </item>
+                      </items>
                     </chunk>
                   </chunks>
                 </chunk>
@@ -2520,6 +2560,375 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
                 </chunk>
               </chunks>
             </chunk>
+            <chunk name="Object" index="31">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">fbac3e32-f100-4292-8692-77240a42fd1a</item>
+                <item name="Name" type_name="gh_string" type_code="10">Point</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="6">
+                    <item name="Description" type_name="gh_string" type_code="10">Contains a collection of three-dimensional points</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">f0d8cdb6-dac6-4f86-abd5-a1e74dbbc279</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Point</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">Pt</item>
+                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
+                    <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
+                  </items>
+                  <chunks count="2">
+                    <chunk name="Attributes">
+                      <items count="2">
+                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
+                          <X>-6</X>
+                          <Y>444</Y>
+                          <W>50</W>
+                          <H>20</H>
+                        </item>
+                        <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
+                          <X>19.652</X>
+                          <Y>454.88602</Y>
+                        </item>
+                      </items>
+                    </chunk>
+                    <chunk name="PersistentData">
+                      <items count="1">
+                        <item name="Count" type_name="gh_int32" type_code="3">1</item>
+                      </items>
+                      <chunks count="1">
+                        <chunk name="Branch" index="0">
+                          <items count="2">
+                            <item name="Count" type_name="gh_int32" type_code="3">1</item>
+                            <item name="Path" type_name="gh_string" type_code="10">{0}</item>
+                          </items>
+                          <chunks count="1">
+                            <chunk name="Item" index="0">
+                              <!--GH_Point only stores data which exists, test the existence of data fields prior to reading.-->
+                              <items count="1">
+                                <item name="Coordinate" type_name="gh_point3d" type_code="51">
+                                  <X>-0.45012665890061493</X>
+                                  <Y>-0.03966970453224983</Y>
+                                  <Z>0</Z>
+                                </item>
+                              </items>
+                            </chunk>
+                          </chunks>
+                        </chunk>
+                      </chunks>
+                    </chunk>
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="32">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
+                <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="6">
+                    <item name="Description" type_name="gh_string" type_code="10">Numeric slider for single values</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">40226251-04e2-4790-98bd-52cbfb7ca460</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">r</item>
+                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
+                    <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
+                  </items>
+                  <chunks count="2">
+                    <chunk name="Attributes">
+                      <items count="2">
+                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
+                          <X>-39</X>
+                          <Y>492</Y>
+                          <W>143</W>
+                          <H>20</H>
+                        </item>
+                        <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
+                          <X>-38.448532</X>
+                          <Y>492.86002</Y>
+                        </item>
+                      </items>
+                    </chunk>
+                    <chunk name="Slider">
+                      <items count="7">
+                        <item name="Digits" type_name="gh_int32" type_code="3">3</item>
+                        <item name="GripDisplay" type_name="gh_int32" type_code="3">1</item>
+                        <item name="Interval" type_name="gh_int32" type_code="3">0</item>
+                        <item name="Max" type_name="gh_double" type_code="6">1</item>
+                        <item name="Min" type_name="gh_double" type_code="6">0</item>
+                        <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
+                        <item name="Value" type_name="gh_double" type_code="6">1</item>
+                      </items>
+                    </chunk>
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="33">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">b6236720-8d88-4289-93c3-ac4c99f9b97b</item>
+                <item name="Name" type_name="gh_string" type_code="10">Relay</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Access" type_name="gh_int32" type_code="3">2</item>
+                    <item name="Description" type_name="gh_string" type_code="10">A wire relay object</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">0a527e3b-3435-4198-92d8-a52e53289c13</item>
+                    <item name="Locked" type_name="gh_bool" type_code="1">true</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Relay</item>
+                    <item name="NickName" type_name="gh_string" type_code="10"></item>
+                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
+                    <item name="Source" index="0" type_name="gh_guid" type_code="9">cd4a3fd3-c35a-4748-9b44-6bfe29ea7404</item>
+                    <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
+                    <item name="WireDisplay" type_name="gh_int32" type_code="3">1</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes">
+                      <items count="2">
+                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
+                          <X>430</X>
+                          <Y>346</Y>
+                          <W>40</W>
+                          <H>16</H>
+                        </item>
+                        <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
+                          <X>450</X>
+                          <Y>354</Y>
+                        </item>
+                      </items>
+                    </chunk>
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="34">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">b6236720-8d88-4289-93c3-ac4c99f9b97b</item>
+                <item name="Name" type_name="gh_string" type_code="10">Relay</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Access" type_name="gh_int32" type_code="3">2</item>
+                    <item name="Description" type_name="gh_string" type_code="10">A wire relay object</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">d561e2e0-f172-482e-8343-cf1c3a127470</item>
+                    <item name="Locked" type_name="gh_bool" type_code="1">true</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Relay</item>
+                    <item name="NickName" type_name="gh_string" type_code="10"></item>
+                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
+                    <item name="Source" index="0" type_name="gh_guid" type_code="9">e42f9102-097d-43be-b4f1-714a8dcd0358</item>
+                    <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
+                    <item name="WireDisplay" type_name="gh_int32" type_code="3">1</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes">
+                      <items count="2">
+                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
+                          <X>387</X>
+                          <Y>837</Y>
+                          <W>40</W>
+                          <H>16</H>
+                        </item>
+                        <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
+                          <X>407</X>
+                          <Y>845</Y>
+                        </item>
+                      </items>
+                    </chunk>
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="35">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">d284a90c-c3e3-4680-ab3a-91d741b772b6</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="36">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">1e14e525-1f29-42da-9bf7-882656b4aab1</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="37">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">b50d6557-2937-43db-a66c-b018d8a66f45</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="38">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">fc1448c2-8501-415a-bb98-3a413a04b8dc</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="39">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">f2976a38-20bf-4a28-92d7-670aff3d7666</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="40">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">a34f222b-814d-48fc-9fef-582ce7b4f397</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
+            <chunk name="Object" index="41">
+              <items count="2">
+                <item name="GUID" type_name="gh_guid" type_code="9">c552a431-af5b-46a9-a8a4-0fcbc27ef596</item>
+                <item name="Name" type_name="gh_string" type_code="10">Group</item>
+              </items>
+              <chunks count="1">
+                <chunk name="Container">
+                  <items count="10">
+                    <item name="Border" type_name="gh_int32" type_code="3">1</item>
+                    <item name="Colour" type_name="gh_drawing_color" type_code="36">
+                      <ARGB>150;255;255;0</ARGB>
+                    </item>
+                    <item name="Description" type_name="gh_string" type_code="10">A group of Grasshopper objects</item>
+                    <item name="ID" index="0" type_name="gh_guid" type_code="9">dd05f323-8086-46b6-8542-4fb082fcdf45</item>
+                    <item name="ID" index="1" type_name="gh_guid" type_code="9">16812516-29de-4ba8-bdd8-c5a21d6fdcb5</item>
+                    <item name="ID" index="2" type_name="gh_guid" type_code="9">3f94407b-28c7-4e09-a264-42624bf47520</item>
+                    <item name="ID_Count" type_name="gh_int32" type_code="3">3</item>
+                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">84b20824-cd9f-4d39-baf4-fa44edff1286</item>
+                    <item name="Name" type_name="gh_string" type_code="10">Group</item>
+                    <item name="NickName" type_name="gh_string" type_code="10">TODO: Make Transformations</item>
+                  </items>
+                  <chunks count="1">
+                    <chunk name="Attributes" />
+                  </chunks>
+                </chunk>
+              </chunks>
+            </chunk>
           </chunks>
         </chunk>
       </chunks>
@@ -2527,7 +2936,7 @@ https://developer.rhino3d.com/guides/scripting/scripting-component/#script-input
     <chunk name="Thumbnail">
       <items count="1">
         <item name="Thumbnail" type_name="gh_drawing_bitmap" type_code="37">
-          <bitmap length="13576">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</bitmap>
+          <bitmap length="13847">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</bitmap>
         </item>
       </items>
     </chunk>
