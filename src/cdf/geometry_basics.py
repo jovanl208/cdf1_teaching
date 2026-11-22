@@ -18,6 +18,8 @@ import math
 import random
 import Rhino.Geometry as rg
 
+_FLOOR_BOUNDARY_SIZE = 15
+
 def create_cone(base_point=None, height=10.0, radius=5.0, cap_bottom=True):
     """
     Build a cone as a Brep.
@@ -382,3 +384,316 @@ def copy_brep_along_x(brep, distance, copy_count):
         copy.Transform(rg.Transform.Translation(rg.Vector3d(distance * i, 0, 0)))
         copies.append(copy)
     return copies
+
+
+def create_floor_tiles(
+    tile_size=1.0,
+    seed=1,
+    branch_probability=0.25,
+):
+    """Create seeded floor tiles with a connected line network.
+
+    The square boundary has a fixed side length of 15 model units and starts
+    at the World XY origin. The original field is placed in the bottom-right
+    quadrant of a 30-unit square. Three rotated copies fill the other
+    quadrants. Each field's start tile is at its inner corner, so the four
+    start tiles form a central 2x2 block, with each starting line oriented
+    outward into its quadrant.
+    If 15 is not an exact multiple of ``tile_size``, the unused strip along
+    the top and right remains empty. Every grid cell is returned as a solid
+    square tile, including cells whose pattern type is ``"blank"``. Pattern
+    curves are lifted above the tiles. Eligible line tiles can become
+    three-way junctions and grow an additional connected path toward the
+    boundary.
+
+    The line starts in the bottom-left tile and passes through it from its
+    top edge to its right edge. Compatible extensions and boundary exits are
+    explored in seeded random order, with backtracking from dead ends. Tile
+    types cannot have exact 1-in-7 probabilities while also guaranteeing
+    a connected line network.
+
+    Args:
+        tile_size (float): Side length of each square tile. Default 1.0.
+        seed (int): Seed for a repeatable pattern. Default 1.
+        branch_probability (float): Chance for each eligible line tile to
+            grow a branch. Must be between 0 and 1. Default 0.2.
+
+    Returns:
+        tuple: ``(tile_solids, line_curves)``.
+        ``tile_solids`` contains the bottom-right, top-right, top-left, and
+        bottom-left fields, each in row-major order. ``line_curves`` contains
+        the matching line or arc geometry, including the arms of three-way
+        junctions, elevated above the tile tops.
+
+    Example for a Grasshopper Python 3 component::
+
+        from cdf import create_floor_tiles
+        tile_solids, line_curves = create_floor_tiles(
+            tile_size=1.0, seed=7, branch_probability=0.2
+        )
+
+    Raises:
+        ValueError: If an input is invalid, or the fixed square cannot fit
+            at least two tiles per side.
+    """
+    try:
+        tile_size = float(tile_size)
+    except (TypeError, ValueError):
+        raise ValueError("tile_size must be a finite number greater than zero.")
+    if not math.isfinite(tile_size) or tile_size <= 0:
+        raise ValueError("tile_size must be a finite number greater than zero.")
+
+    tile_thickness = 0.1
+    line_lift = 0.01
+
+    try:
+        branch_probability = float(branch_probability)
+    except (TypeError, ValueError):
+        raise ValueError("branch_probability must be between 0 and 1.")
+    if not math.isfinite(branch_probability) or not 0 <= branch_probability <= 1:
+        raise ValueError("branch_probability must be between 0 and 1.")
+
+    try:
+        seed_value = int(seed)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("seed must be an integer.")
+    if seed_value != seed:
+        raise ValueError("seed must be an integer.")
+
+    boundary_size = _FLOOR_BOUNDARY_SIZE
+    min_x = min_y = 0.0
+    tolerance = max(boundary_size, 1) * 1e-9
+    tile_count = int(math.floor((boundary_size + tolerance) / tile_size))
+    if tile_count < 2:
+        raise ValueError("The fixed 15-unit square must fit at least two tiles per side.")
+
+    line_z = tile_thickness + line_lift
+
+    rng = random.Random(seed_value)
+    anchor = (0, 0)
+    north_start = (0, 1)
+    east_start = (1, 0)
+    reserved = {anchor, east_start}
+
+    direction_steps = {
+        "N": (0, 1),
+        "E": (1, 0),
+        "S": (0, -1),
+        "W": (-1, 0),
+    }
+
+    def direction_between(start, end):
+        if end[0] > start[0]:
+            return "E"
+        if end[0] < start[0]:
+            return "W"
+        if end[1] > start[1]:
+            return "N"
+        return "S"
+
+    def find_branch(start, occupied, parent):
+        route = [start]
+
+        def search(position):
+            previous = parent if len(route) == 1 else route[-2]
+            blocked = occupied.union(route)
+            choices = []
+
+            for direction, (step_x, step_y) in direction_steps.items():
+                next_position = (position[0] + step_x, position[1] + step_y)
+                col, row = next_position
+                if col < 0 or col >= tile_count or row < 0 or row >= tile_count:
+                    if direction != direction_between(position, previous):
+                        choices.append(("exit", direction))
+                    continue
+                if next_position in blocked:
+                    continue
+                if any(
+                    (next_position[0] + dx, next_position[1] + dy) in blocked
+                    and (next_position[0] + dx, next_position[1] + dy) != position
+                    for dx, dy in direction_steps.values()
+                ):
+                    continue
+                choices.append(("move", next_position))
+
+            rng.shuffle(choices)
+            for choice, value in choices:
+                if choice == "exit":
+                    return list(route), value
+                route.append(value)
+                result = search(value)
+                if result is not None:
+                    return result
+                route.pop()
+            return None
+
+        return search(start)
+
+    north_branch = find_branch(north_start, reserved, anchor)
+    if north_branch is None:
+        raise RuntimeError("Could not create a connected path from the start tile.")
+    occupied = set(north_branch[0])
+    occupied.add(anchor)
+
+    east_branch = find_branch(east_start, occupied, anchor)
+    if east_branch is None:
+        raise RuntimeError("Could not complete the connected path through the start tile.")
+
+    tile_ports = {anchor: {"N", "E"}}
+    for branch, exit_direction, parent in (
+        (north_branch[0], north_branch[1], anchor),
+        (east_branch[0], east_branch[1], anchor),
+    ):
+        for index, position in enumerate(branch):
+            previous = parent if index == 0 else branch[index - 1]
+            next_position = branch[index + 1] if index + 1 < len(branch) else None
+            ports = {direction_between(position, previous)}
+            ports.add(
+                direction_between(position, next_position)
+                if next_position is not None
+                else exit_direction
+            )
+            tile_ports[position] = ports
+
+    branch_sources = list(tile_ports)
+    rng.shuffle(branch_sources)
+    while branch_sources:
+        source = branch_sources.pop()
+        if len(tile_ports[source]) != 2 or rng.random() >= branch_probability:
+            continue
+
+        occupied = set(tile_ports)
+        available_starts = []
+        for direction, (step_x, step_y) in direction_steps.items():
+            if direction in tile_ports[source]:
+                continue
+            start = (source[0] + step_x, source[1] + step_y)
+            col, row = start
+            if col < 0 or col >= tile_count or row < 0 or row >= tile_count:
+                continue
+            if start in occupied:
+                continue
+            touches_other_tile = any(
+                (start[0] + dx, start[1] + dy) in occupied
+                and (start[0] + dx, start[1] + dy) != source
+                for dx, dy in direction_steps.values()
+            )
+            if not touches_other_tile:
+                available_starts.append((direction, start))
+
+        rng.shuffle(available_starts)
+        new_branch = None
+        for direction, start in available_starts:
+            result = find_branch(start, occupied, source)
+            if result is not None:
+                new_branch = (direction, result[0], result[1])
+                break
+        if new_branch is None:
+            continue
+
+        direction, branch, exit_direction = new_branch
+        tile_ports[source].add(direction)
+        for index, position in enumerate(branch):
+            previous = source if index == 0 else branch[index - 1]
+            next_position = branch[index + 1] if index + 1 < len(branch) else None
+            ports = {direction_between(position, previous)}
+            ports.add(
+                direction_between(position, next_position)
+                if next_position is not None
+                else exit_direction
+            )
+            tile_ports[position] = ports
+        branch_sources.extend(branch)
+
+    type_by_ports = {
+        frozenset(("N", "S")): "vertical",
+        frozenset(("E", "W")): "horizontal",
+        frozenset(("S", "E")): "curve_bottom_to_right",
+        frozenset(("S", "W")): "curve_bottom_to_left",
+        frozenset(("N", "E")): "curve_top_to_right",
+        frozenset(("N", "W")): "curve_top_to_left",
+    }
+    tile_solids = []
+    for row in range(tile_count):
+        for col in range(tile_count):
+            tile_plane = rg.Plane(
+                rg.Point3d(col * tile_size, row * tile_size, 0),
+                rg.Vector3d.ZAxis,
+            )
+            tile_box = rg.Box(
+                tile_plane,
+                rg.Interval(0, tile_size),
+                rg.Interval(0, tile_size),
+                rg.Interval(0, tile_thickness),
+            )
+            tile_solids.append(tile_box.ToBrep())
+
+    line_curves = []
+    half_size = tile_size / 2.0
+    edge_order = ("N", "E", "S", "W")
+    for (col, row), ports in sorted(
+        tile_ports.items(),
+        key=lambda item: (item[0][1], item[0][0]),
+    ):
+        center_x = min_x + (col + 0.5) * tile_size
+        center_y = min_y + (row + 0.5) * tile_size
+        edge_points = {
+            "N": rg.Point3d(center_x, center_y + half_size, line_z),
+            "E": rg.Point3d(center_x + half_size, center_y, line_z),
+            "S": rg.Point3d(center_x, center_y - half_size, line_z),
+            "W": rg.Point3d(center_x - half_size, center_y, line_z),
+        }
+        if len(ports) == 3:
+            center = rg.Point3d(center_x, center_y, line_z)
+            for direction in sorted(ports, key=edge_order.index):
+                line_curves.append(rg.LineCurve(center, edge_points[direction]))
+            continue
+
+        first, second = sorted(ports, key=edge_order.index)
+        if type_by_ports[frozenset(ports)] in ("vertical", "horizontal"):
+            line_curves.append(rg.LineCurve(edge_points[first], edge_points[second]))
+            continue
+
+        corner_x = center_x + (half_size if "E" in ports else -half_size)
+        corner_y = center_y + (half_size if "N" in ports else -half_size)
+        midpoint = rg.Point3d(
+            corner_x - (half_size / math.sqrt(2.0))
+            * (1 if "E" in ports else -1),
+            corner_y - (half_size / math.sqrt(2.0))
+            * (1 if "N" in ports else -1),
+            line_z,
+        )
+        arc = rg.Arc(edge_points[first], midpoint, edge_points[second])
+        line_curves.append(rg.ArcCurve(arc))
+
+    all_tile_solids = []
+    all_line_curves = []
+    placements = (
+        (3.0 * math.pi / 2.0, boundary_size, boundary_size),
+        (0.0, boundary_size, boundary_size),
+        (math.pi / 2.0, boundary_size, boundary_size),
+        (math.pi, boundary_size, boundary_size),
+    )
+    for angle, offset_x, offset_y in placements:
+        rotation = rg.Transform.Rotation(
+            angle,
+            rg.Vector3d.ZAxis,
+            rg.Point3d(0, 0, 0),
+        )
+        translation = rg.Transform.Translation(
+            rg.Vector3d(offset_x, offset_y, 0)
+        )
+
+        for tile in tile_solids:
+            duplicate = tile.DuplicateBrep()
+            if not duplicate.Transform(rotation) or not duplicate.Transform(translation):
+                raise RuntimeError("Rhino could not transform a copied floor tile.")
+            all_tile_solids.append(duplicate)
+
+        for curve in line_curves:
+            duplicate = curve.DuplicateCurve()
+            if not duplicate.Transform(rotation) or not duplicate.Transform(translation):
+                raise RuntimeError("Rhino could not transform copied linework.")
+            all_line_curves.append(duplicate)
+
+    return all_tile_solids, all_line_curves

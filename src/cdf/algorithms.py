@@ -309,3 +309,278 @@ def create_crochet_pseudosphere(
     return mesh
 
 
+def create_nudibranch(
+    body_length=100.0,
+    body_width=50.0,
+    body_height=8.0,
+    mantle_width=12.0,
+    ruffle_count=8,
+    ruffle_amplitude=5.0,
+    skirt_drop=3.0,
+    edge_curl=3.0,
+    phase=0.0,
+    seed=1,
+    max_diameter=10.0,
+    max_spots=25,
+):
+    """Create a nudibranch and return its mantle and spots as separate meshes.
+
+    The body and ruffle settings are shared by both meshes. Spot diameters
+    vary between a fixed minimum of 2 units and ``max_diameter``; overlapping
+    spots are rejected, so the requested maximum may not always be reached.
+
+    Args:
+        body_length (float): Length of the oval body. Default 100.
+        body_width (float): Width of the oval body. Default 50.
+        body_height (float): Height of the central dome. Default 8.
+        mantle_width (float): Width of the ruffled margin. Default 12.
+        ruffle_count (int): Number of waves around the mantle. Default 8.
+        ruffle_amplitude (float): Radial and vertical wave amplitude. Default 5.
+        skirt_drop (float): Downward drape of the mantle. Default 3.
+        edge_curl (float): Upward and inward curl of the edge. Default 3.
+        phase (float): Rotation of the ruffle pattern, in degrees. Default 0.
+        seed (int): Seed for repeatable spot locations and sizes. Default 1.
+        max_diameter (float): Maximum spot diameter. Default 10.
+        max_spots (int): Maximum number of spots. Default 25.
+
+    Returns:
+        tuple: The mantle mesh followed by the separate spots-only mesh.
+    """
+    body_length = float(body_length)
+    body_width = float(body_width)
+    body_height = float(body_height)
+    mantle_width = float(mantle_width)
+    ruffle_amplitude = float(ruffle_amplitude)
+    skirt_drop = float(skirt_drop)
+    edge_curl = float(edge_curl)
+    ruffle_count = int(ruffle_count)
+    phase = float(phase)
+    max_diameter = float(max_diameter)
+    seed = int(seed)
+    max_spots = int(max_spots)
+
+    dimensions = (
+        body_length,
+        body_width,
+        body_height,
+        mantle_width,
+        ruffle_amplitude,
+        skirt_drop,
+        edge_curl,
+        phase,
+        max_diameter,
+    )
+    if not all(math.isfinite(value) for value in dimensions):
+        raise ValueError("Body and mantle dimensions must be finite numbers.")
+    if body_length <= 0 or body_width <= 0:
+        raise ValueError("body_length and body_width must be greater than 0.")
+    if body_height < 0 or mantle_width <= 0 or ruffle_amplitude < 0:
+        raise ValueError(
+            "body_height and ruffle_amplitude must be non-negative, "
+            "and mantle_width must be greater than 0."
+        )
+    if skirt_drop < 0 or edge_curl < 0:
+        raise ValueError("skirt_drop and edge_curl must be non-negative.")
+    if ruffle_count < 1:
+        raise ValueError("ruffle_count must be at least 1.")
+    if max_diameter < 2.0:
+        raise ValueError("max_diameter must be at least 2.0.")
+    if max_spots < 0:
+        raise ValueError("max_spots must be non-negative.")
+
+    mean_radius = (body_length + body_width) / 4.0
+    skirt_ratio = mantle_width / mean_radius
+    outer_radius = 1.0 + skirt_ratio
+    phase_radians = math.radians(phase)
+    half_length = body_length / 2.0
+    half_width = body_width / 2.0
+    curl_inset = min(edge_curl, mantle_width * 0.35)
+
+    mantle_mesh = rg.Mesh()
+    center_index = mantle_mesh.Vertices.Add(0.0, 0.0, body_height)
+    rings = []
+
+    for radial_index in range(1, 25):
+        radius = outer_radius * radial_index / 24
+        ring = []
+        if radius <= 1.0:
+            base_height = body_height * max(0.0, 1.0 - radius * radius)
+            skirt_progress = 0.0
+        else:
+            skirt_progress = (radius - 1.0) / skirt_ratio
+            base_height = -skirt_drop * skirt_progress
+
+        wave_envelope = max(
+            0.0,
+            min(1.0, (radius - 0.68) / (outer_radius - 0.68)),
+        )
+        wave_envelope *= wave_envelope * (3.0 - 2.0 * wave_envelope)
+        curl_progress = max(0.0, min(1.0, (skirt_progress - 0.72) / 0.28))
+        curl_progress *= curl_progress
+
+        for angle_index in range(96):
+            angle = 2.0 * math.pi * angle_index / 96
+            wave = math.sin(ruffle_count * angle + phase_radians)
+            radial_wave = ruffle_amplitude * wave_envelope * wave / mean_radius
+            radial_position = (
+                radius + radial_wave - curl_inset * curl_progress / mean_radius
+            )
+            egg_scale = 1.0 - 0.18 * math.cos(angle)
+            x = half_length * radial_position * math.cos(angle) * egg_scale
+            y = half_width * radial_position * math.sin(angle)
+            z = (
+                base_height
+                + ruffle_amplitude * wave_envelope * wave
+                + 0.5 * edge_curl * curl_progress
+            )
+            ring.append(mantle_mesh.Vertices.Add(x, y, z))
+
+        if not rings:
+            for angle_index in range(96):
+                next_index = (angle_index + 1) % 96
+                mantle_mesh.Faces.AddFace(
+                    center_index,
+                    ring[angle_index],
+                    ring[next_index],
+                )
+        else:
+            previous_ring = rings[-1]
+            for angle_index in range(96):
+                next_index = (angle_index + 1) % 96
+                mantle_mesh.Faces.AddFace(
+                    previous_ring[angle_index],
+                    ring[angle_index],
+                    ring[next_index],
+                    previous_ring[next_index],
+                )
+        rings.append(ring)
+
+    mantle_mesh.Normals.ComputeNormals()
+    mantle_mesh.Compact()
+
+    min_diameter = 2.0
+    rng = random.Random(seed)
+    spots_mesh = rg.Mesh()
+    placed_spots = []
+    spot_segments = 12
+    max_attempts_per_spot = 80
+    spot_lift = 0.5
+
+    for _ in range(max_spots):
+        for _ in range(max_attempts_per_spot):
+            diameter = rng.uniform(min_diameter, max_diameter)
+            radius = diameter / 2.0
+            angle = rng.uniform(0.0, 2.0 * math.pi)
+            body_radius = 0.68 * math.sqrt(rng.random())
+            center_x = (
+                half_length
+                * body_radius
+                * math.cos(angle)
+                * (1.0 - 0.18 * math.cos(angle))
+            )
+            center_y = half_width * body_radius * math.sin(angle)
+
+            fits_on_body = True
+            for segment in range(spot_segments):
+                vertex_angle = 2.0 * math.pi * segment / spot_segments
+                x = center_x + radius * math.cos(vertex_angle)
+                y = center_y + radius * math.sin(vertex_angle)
+                normalized_x = x / (half_length * (1.0 - 0.18))
+                normalized_y = y / half_width
+                if normalized_x * normalized_x + normalized_y * normalized_y > 1.0:
+                    fits_on_body = False
+                    break
+            if not fits_on_body:
+                continue
+
+            if any(
+                math.hypot(center_x - x, center_y - y)
+                < 1.1 * (radius + other_radius)
+                for x, y, other_radius in placed_spots
+            ):
+                continue
+
+            normalized_x = center_x / half_length
+            normalized_y = center_y / half_width
+            surface_angle = math.atan2(normalized_y, normalized_x)
+            for _ in range(5):
+                egg_scale = 1.0 - 0.18 * math.cos(surface_angle)
+                surface_angle = math.atan2(
+                    normalized_y,
+                    normalized_x / egg_scale,
+                )
+            egg_scale = 1.0 - 0.18 * math.cos(surface_angle)
+            surface_radius = math.sqrt(
+                (normalized_x / egg_scale) ** 2 + normalized_y * normalized_y
+            )
+            surface_wave_envelope = max(
+                0.0,
+                min(
+                    1.0,
+                    (surface_radius - 0.68) / (outer_radius - 0.68),
+                ),
+            )
+            surface_wave_envelope *= surface_wave_envelope * (
+                3.0 - 2.0 * surface_wave_envelope
+            )
+            center_z = (
+                body_height * max(0.0, 1.0 - surface_radius * surface_radius)
+                + ruffle_amplitude
+                * surface_wave_envelope
+                * math.sin(ruffle_count * surface_angle + phase_radians)
+                + spot_lift
+            )
+            center_index = spots_mesh.Vertices.Add(center_x, center_y, center_z)
+            ring = []
+
+            for segment in range(spot_segments):
+                vertex_angle = 2.0 * math.pi * segment / spot_segments
+                x = center_x + radius * math.cos(vertex_angle)
+                y = center_y + radius * math.sin(vertex_angle)
+                normalized_x = x / half_length
+                normalized_y = y / half_width
+                surface_angle = math.atan2(normalized_y, normalized_x)
+                for _ in range(5):
+                    egg_scale = 1.0 - 0.18 * math.cos(surface_angle)
+                    surface_angle = math.atan2(
+                        normalized_y,
+                        normalized_x / egg_scale,
+                    )
+                egg_scale = 1.0 - 0.18 * math.cos(surface_angle)
+                surface_radius = math.sqrt(
+                    (normalized_x / egg_scale) ** 2
+                    + normalized_y * normalized_y
+                )
+                surface_wave_envelope = max(
+                    0.0,
+                    min(
+                        1.0,
+                        (surface_radius - 0.68) / (outer_radius - 0.68),
+                    ),
+                )
+                surface_wave_envelope *= surface_wave_envelope * (
+                    3.0 - 2.0 * surface_wave_envelope
+                )
+                z = (
+                    body_height * max(0.0, 1.0 - surface_radius * surface_radius)
+                    + ruffle_amplitude
+                    * surface_wave_envelope
+                    * math.sin(ruffle_count * surface_angle + phase_radians)
+                    + spot_lift
+                )
+                ring.append(spots_mesh.Vertices.Add(x, y, z))
+
+            for segment in range(spot_segments):
+                spots_mesh.Faces.AddFace(
+                    center_index,
+                    ring[segment],
+                    ring[(segment + 1) % spot_segments],
+                )
+
+            placed_spots.append((center_x, center_y, radius))
+            break
+
+    spots_mesh.Normals.ComputeNormals()
+    spots_mesh.Compact()
+    return mantle_mesh, spots_mesh
+
