@@ -9,6 +9,9 @@ Python versions of exercises/material-processes-0/sand_pouring_geometric.ghx:
                                       per (radius, height) pair
 * sand_cones_at_points             -- sand cones of a given volume poured at points,
                                       unioned into piles
+* zen_sand_garden                  -- an additive Zen-garden composition in a
+                                      square tray with central spirals and
+                                      corner-centered quarter-circle ridges
 
 Use in a GHPython 3 component, for example:
 
@@ -16,6 +19,10 @@ Use in a GHPython 3 component, for example:
     a = sand_ridge_along_curve(curve, radius, height)
 
 where `curve` is a Curve input (Item Access) and `radius` / `height` are sliders.
+
+For the composed garden:
+
+    tray, sand_bed, ridges, spheres = zen_sand_garden(length)
 """
 
 import math
@@ -26,6 +33,14 @@ _BLEND_CONTINUITY = [
     rg.BlendContinuity.Tangency,
     rg.BlendContinuity.Curvature,
 ]
+
+_ZEN_TRAY_DEPTH = 0.12
+_ZEN_FLOOR_THICKNESS = 0.01
+_ZEN_WALL_THICKNESS = 0.02
+_ZEN_BED_THICKNESS = 0.02
+_ZEN_TOLERANCE = 0.001
+_ZEN_RING_SPACING_FACTOR = 0.17
+_ZEN_SLOPE_RUN_FACTOR = 0.32
 
 
 # ---------------------------------------------------------------------------
@@ -281,3 +296,377 @@ def sand_cones_at_points(points, volumes, slope_angle=34.0, tolerance=0.001):
         status = "No cones to union."
 
     return cones, breps, status
+
+
+def _zen_ripple_dimensions(center_x, center_y, outer_radius, half):
+    outer_radius *= 1.3
+    available_radius = half - max(abs(center_x), abs(center_y))
+    outer_radius = min(
+        outer_radius,
+        available_radius
+        / (1.0 + _ZEN_RING_SPACING_FACTOR * _ZEN_SLOPE_RUN_FACTOR),
+    )
+    spacing = outer_radius * _ZEN_RING_SPACING_FACTOR
+    slope_run = spacing * _ZEN_SLOPE_RUN_FACTOR
+    return outer_radius, spacing, slope_run, available_radius
+
+
+def _zen_ripple_pattern(
+    center_x, center_y, outer_radius, ring_count, length,
+    repose_angle, base_z, half
+):
+    """Create concentric, sloped sand ridges around one central stone."""
+    outer_radius, spacing, slope_run, available_radius = _zen_ripple_dimensions(
+        center_x, center_y, outer_radius, half
+    )
+    ridge_height = slope_run * math.tan(math.radians(repose_angle))
+    inner_radius = outer_radius - spacing * (ring_count - 1)
+    if inner_radius <= slope_run:
+        raise ValueError("The ridge pattern is too small for its ring count.")
+    if outer_radius + slope_run > available_radius + _ZEN_TOLERANCE:
+        raise ValueError("A sand ridge extends outside the tray.")
+
+    ridges = []
+    for ring_index in range(ring_count):
+        major_radius = outer_radius - ring_index * spacing
+        profile = rg.Polyline(
+            [
+                rg.Point3d(center_x + major_radius - slope_run, center_y, base_z),
+                rg.Point3d(center_x + major_radius + slope_run, center_y, base_z),
+                rg.Point3d(
+                    center_x + major_radius,
+                    center_y,
+                    base_z + ridge_height,
+                ),
+                rg.Point3d(center_x + major_radius - slope_run, center_y, base_z),
+            ]
+        )
+        axis = rg.Line(
+            rg.Point3d(center_x, center_y, base_z),
+            rg.Point3d(center_x, center_y, base_z + 1.0),
+        )
+        surface = rg.RevSurface.Create(profile, axis)
+        ridge = surface.ToBrep() if surface is not None else None
+        if ridge is None or not ridge.IsValid or not ridge.IsSolid:
+            raise RuntimeError(
+                "Could not create solid sand ridge {}.".format(ring_index)
+            )
+        ridges.append(ridge)
+
+    sphere_radius = min(length * 0.018, inner_radius * 0.4)
+    sphere_embed = min(sphere_radius * 0.4, base_z + _ZEN_FLOOR_THICKNESS)
+    sphere_mesh = rg.Mesh.CreateFromSphere(
+        rg.Sphere(
+            rg.Point3d(
+                center_x,
+                center_y,
+                base_z + sphere_radius - sphere_embed,
+            ),
+            sphere_radius,
+        ),
+        32,
+        16,
+    )
+    if sphere_mesh is None or not sphere_mesh.IsValid:
+        raise RuntimeError("Could not create a central sphere mesh.")
+    return ridges, sphere_mesh
+
+
+def _zen_corner_ripple_ridges(
+    corner_x_sign,
+    corner_y_sign,
+    length,
+    repose_angle,
+    base_z,
+    half,
+    ripple_patterns,
+):
+    """Create clipped quarter-circle ridges in one open tray corner."""
+    base_half_width = length * 0.013
+    crest_width = length * 0.0027
+    ridge_height = (base_half_width - crest_width) * math.tan(
+        math.radians(repose_angle)
+    )
+    outer_radius = length * 0.45
+    inner_radius = length * 0.075
+    corner_x = corner_x_sign * half
+    corner_y = corner_y_sign * half
+    inward_x = -corner_x_sign
+    inward_y = -corner_y_sign
+    for center_x, center_y, radius, _ in ripple_patterns:
+        center_x *= length
+        center_y *= length
+        main_outer_radius, _, slope_run, _ = _zen_ripple_dimensions(
+            center_x, center_y, radius * length, half
+        )
+        center_distance = math.hypot(
+            corner_x - center_x, corner_y - center_y
+        )
+        outer_radius = min(
+            outer_radius,
+            center_distance
+            - main_outer_radius
+            - slope_run
+            - base_half_width
+            - _ZEN_TOLERANCE,
+        )
+    if outer_radius <= inner_radius:
+        raise ValueError("The corner ripple does not fit beside the central spirals.")
+
+    ring_count = 7
+    spacing = (outer_radius - inner_radius) / (ring_count - 1)
+    edge_clearance = length * 0.02
+    ridges = []
+
+    for ring_index in range(ring_count):
+        radius = outer_radius - ring_index * spacing
+        angle_margin = math.asin(
+            min(1.0, edge_clearance / (radius - base_half_width))
+        )
+        start_angle = angle_margin
+        end_angle = math.pi / 2.0 - angle_margin
+        points = []
+        sample_count = 33
+        for sample_index in range(sample_count):
+            t = float(sample_index) / (sample_count - 1)
+            angle = start_angle + (end_angle - start_angle) * t
+            points.append(
+                rg.Point3d(
+                    corner_x + inward_x * radius * math.cos(angle),
+                    corner_y + inward_y * radius * math.sin(angle),
+                    base_z,
+                )
+            )
+
+        curve = rg.Curve.CreateInterpolatedCurve(
+            points, 3, rg.CurveKnotStyle.Chord
+        )
+        if curve is None or not curve.IsValid:
+            raise RuntimeError(
+                "Could not create corner ripple path {}.".format(ring_index)
+            )
+        ridge_breps = _ridge_brep(
+            curve,
+            [ridge_height],
+            base_half_width,
+            base_half_width,
+            32,
+            crest_width,
+            2,
+            _ZEN_TOLERANCE,
+        )
+        if not ridge_breps or any(
+            brep is None or not brep.IsValid or not brep.IsSolid
+            for brep in ridge_breps
+        ):
+            raise RuntimeError(
+                "Could not create solid corner ridge {}.".format(ring_index)
+            )
+        ridges.extend(ridge_breps)
+    return ridges
+
+
+def _zen_sand_bed(length, half):
+    """Create a closed sand bed with subtle, smooth height variation."""
+    sample_count = 17
+    amplitude = min(
+        _ZEN_BED_THICKNESS * 0.15, max(0.0005, length * 0.0005)
+    )
+    points = []
+    for i in range(sample_count):
+        u = float(i) / (sample_count - 1)
+        x = -half + length * u
+        for j in range(sample_count):
+            v = float(j) / (sample_count - 1)
+            y = -half + length * v
+            edge_fade = math.sin(math.pi * u) * math.sin(math.pi * v)
+            variation = (
+                0.55
+                * math.sin(2.0 * math.pi * (1.1 * u + 0.18))
+                * math.cos(2.0 * math.pi * (1.4 * v + 0.31))
+                + 0.3
+                * math.sin(2.0 * math.pi * (2.5 * u - 0.2))
+                * math.sin(2.0 * math.pi * (2.1 * v + 0.4))
+                + 0.15
+                * math.cos(2.0 * math.pi * (4.2 * u + 0.1))
+                * math.sin(2.0 * math.pi * (3.7 * v - 0.3))
+            )
+            z = _ZEN_BED_THICKNESS + amplitude * edge_fade * variation
+            points.append(rg.Point3d(x, y, z))
+
+    surface = rg.NurbsSurface.CreateThroughPoints(
+        points, sample_count, sample_count, 3, 3, False, False
+    )
+    if surface is None or not surface.IsValid:
+        raise RuntimeError("Could not create the uneven sand-bed surface.")
+
+    u_domain = surface.Domain(0)
+    v_domain = surface.Domain(1)
+    top_edges = [
+        surface.IsoCurve(0, u_domain.T0),
+        surface.IsoCurve(0, u_domain.T1),
+        surface.IsoCurve(1, v_domain.T0),
+        surface.IsoCurve(1, v_domain.T1),
+    ]
+    top_brep = surface.ToBrep()
+    if top_brep is None or any(edge is None for edge in top_edges):
+        raise RuntimeError("Could not create the uneven sand-bed boundary.")
+    parts = [top_brep]
+    for top_edge in top_edges:
+        start = top_edge.PointAtStart
+        end = top_edge.PointAtEnd
+        bottom_edge = rg.LineCurve(
+            rg.Point3d(start.X, start.Y, 0.0),
+            rg.Point3d(end.X, end.Y, 0.0),
+        )
+        side_breps = rg.Brep.CreateFromLoft(
+            [top_edge, bottom_edge],
+            rg.Point3d.Unset,
+            rg.Point3d.Unset,
+            rg.LoftType.Straight,
+            False,
+        )
+        if not side_breps:
+            raise RuntimeError("Could not create a sand-bed side.")
+        parts.extend(side_breps)
+
+    bottom_edges = [
+        rg.LineCurve(
+            rg.Point3d(-half, -half, 0.0),
+            rg.Point3d(half, -half, 0.0),
+        ),
+        rg.LineCurve(
+            rg.Point3d(half, -half, 0.0),
+            rg.Point3d(half, half, 0.0),
+        ),
+        rg.LineCurve(
+            rg.Point3d(half, half, 0.0),
+            rg.Point3d(-half, half, 0.0),
+        ),
+        rg.LineCurve(
+            rg.Point3d(-half, half, 0.0),
+            rg.Point3d(-half, -half, 0.0),
+        ),
+    ]
+    parts.append(_cap(bottom_edges, _ZEN_TOLERANCE))
+    bed_breps = rg.Brep.JoinBreps(parts, _ZEN_TOLERANCE)
+    if not bed_breps or len(bed_breps) != 1 or not bed_breps[0].IsSolid:
+        raise RuntimeError("Could not create a closed uneven sand bed.")
+    return bed_breps[0]
+
+
+# ---------------------------------------------------------------------------
+# 4. additive Zen-garden composition
+# ---------------------------------------------------------------------------
+
+
+def zen_sand_garden(length=3.0, repose_angle=34.0):
+    """
+    Create a dry-sand Zen garden with central spirals and corner ripples.
+
+    The square tray's inside side length is adjustable; its wall depth is fixed
+    at 0.12 model units. A continuous, subtly uneven sand bed fills the tray.
+    Seven central groups of concentric, peaked ridges are retained. Quarter-
+    circle ridges replace the side waves in the two opposite open corners.
+    All ridge geometry stays inside the tray and scales with its length.
+
+    length       : float -- inside side length of the square tray (default 3.0)
+    repose_angle : float -- dry-sand angle of repose in degrees (default 34)
+
+    Returns a tuple (tray, sand_bed, ridges, spheres):
+        tray     : list of Rhino.Geometry.Brep -- floor and four tray walls
+        sand_bed : Rhino.Geometry.Brep -- continuous layer covering the tray
+        ridges   : list of Rhino.Geometry.Brep -- central and corner ridges
+        spheres  : list of Rhino.Geometry.Mesh -- small central stone meshes
+
+    The components remain separate so Grasshopper can preview or color each
+    type independently. Pattern proportions scale with the tray length.
+    Lengths use the active Rhino model units.
+    """
+    length = float(length)
+    repose_angle = float(repose_angle)
+    if not math.isfinite(length) or length <= 0.0:
+        raise ValueError("length must be positive and finite.")
+    if length < 0.5:
+        raise ValueError("length must be at least 0.5 model units.")
+    if not math.isfinite(repose_angle) or not 25.0 <= repose_angle <= 42.0:
+        raise ValueError("repose_angle must be finite and between 25 and 42 degrees.")
+
+    half = length / 2.0
+    outer = half + _ZEN_WALL_THICKNESS
+    tray = [
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-outer, outer),
+            rg.Interval(-outer, outer),
+            rg.Interval(-_ZEN_FLOOR_THICKNESS, 0.0),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-outer, -half),
+            rg.Interval(-outer, outer),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(half, outer),
+            rg.Interval(-outer, outer),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-half, half),
+            rg.Interval(-outer, -half),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-half, half),
+            rg.Interval(half, outer),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+    ]
+
+    sand_bed = _zen_sand_bed(length, half)
+    base_z = _ZEN_BED_THICKNESS - min(
+        _ZEN_BED_THICKNESS * 0.25, max(0.002, _ZEN_TOLERANCE * 2.0)
+    )
+    ripple_patterns = [
+        (-0.31, -0.31, 0.14, 5),
+        (-0.22, -0.16, 0.12, 4),
+        (-0.12, -0.04, 0.15, 6),
+        (0.00, 0.08, 0.16, 5),
+        (0.12, 0.18, 0.13, 4),
+        (0.23, 0.27, 0.14, 5),
+        (0.34, 0.34, 0.12, 5),
+    ]
+    ridges = []
+    spheres = []
+    for center_x, center_y, radius, ring_count in ripple_patterns:
+        pattern_ridges, sphere_mesh = _zen_ripple_pattern(
+            center_x * length,
+            center_y * length,
+            radius * length,
+            ring_count,
+            length,
+            repose_angle,
+            base_z,
+            half,
+        )
+        ridges.extend(pattern_ridges)
+        spheres.append(sphere_mesh)
+
+    for corner_x_sign, corner_y_sign in ((-1.0, 1.0), (1.0, -1.0)):
+        ridges.extend(
+            _zen_corner_ripple_ridges(
+                corner_x_sign,
+                corner_y_sign,
+                length,
+                repose_angle,
+                base_z,
+                half,
+                ripple_patterns,
+            )
+        )
+
+    return tray, sand_bed, ridges, spheres
