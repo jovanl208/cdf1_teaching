@@ -12,6 +12,12 @@ Python versions of exercises/material-processes-0/sand_pouring_geometric.ghx:
 * zen_sand_garden                  -- an additive Zen-garden composition in a
                                       square tray with central spirals and
                                       corner-centered quarter-circle ridges
+* zen_sand_simulation              -- a Zen garden in which every grain of sand
+                                      falls from a drop height and settles at
+                                      the angle of repose (see section 5);
+                                      pattern "flow" (lines streaming around
+                                      stone islands) or "rings" (the layout of
+                                      zen_sand_garden)
 
 Use in a GHPython 3 component, for example:
 
@@ -23,9 +29,17 @@ where `curve` is a Curve input (Item Access) and `radius` / `height` are sliders
 For the composed garden:
 
     tray, sand_bed, ridges, spheres = zen_sand_garden(length)
+
+For the simulated garden (see assignments/assignment_03/zen_sand_simulation.py):
+
+    state = zen_sand_simulation(length, repose_angle, drop_height, pattern="flow")
+    zen_sand_simulation_run(state)
+    tray, stones, sand, grains, funnel, report = zen_sand_simulation_geometry(state)
 """
 
 import math
+import random
+
 import Rhino.Geometry as rg
 
 _BLEND_CONTINUITY = [
@@ -41,6 +55,17 @@ _ZEN_BED_THICKNESS = 0.02
 _ZEN_TOLERANCE = 0.001
 _ZEN_RING_SPACING_FACTOR = 0.17
 _ZEN_SLOPE_RUN_FACTOR = 0.32
+# (centre x, centre y, outer radius) as fractions of the tray length, ring count
+_ZEN_RIPPLE_PATTERNS = [
+    (-0.31, -0.31, 0.14, 5),
+    (-0.22, -0.16, 0.12, 4),
+    (-0.12, -0.04, 0.15, 6),
+    (0.00, 0.08, 0.16, 5),
+    (0.12, 0.18, 0.13, 4),
+    (0.23, 0.27, 0.14, 5),
+    (0.34, 0.34, 0.12, 5),
+]
+_ZEN_CORNERS = ((-1.0, 1.0), (1.0, -1.0))
 
 
 # ---------------------------------------------------------------------------
@@ -298,6 +323,64 @@ def sand_cones_at_points(points, volumes, slope_angle=34.0, tolerance=0.001):
     return cones, breps, status
 
 
+def _zen_tray(length):
+    """Floor and four walls of the square tray (Breps)."""
+    half = length / 2.0
+    outer = half + _ZEN_WALL_THICKNESS
+    return [
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-outer, outer),
+            rg.Interval(-outer, outer),
+            rg.Interval(-_ZEN_FLOOR_THICKNESS, 0.0),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-outer, -half),
+            rg.Interval(-outer, outer),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(half, outer),
+            rg.Interval(-outer, outer),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-half, half),
+            rg.Interval(-outer, -half),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+        rg.Box(
+            rg.Plane.WorldXY,
+            rg.Interval(-half, half),
+            rg.Interval(half, outer),
+            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
+        ).ToBrep(),
+    ]
+
+
+def _zen_validate(length, repose_angle):
+    """Check and convert the two Zen-garden parameters."""
+    length = float(length)
+    repose_angle = float(repose_angle)
+    if not math.isfinite(length) or length <= 0.0:
+        raise ValueError("length must be positive and finite.")
+    if length < 0.5:
+        raise ValueError("length must be at least 0.5 model units.")
+    if not math.isfinite(repose_angle) or not 25.0 <= repose_angle <= 42.0:
+        raise ValueError("repose_angle must be finite and between 25 and 42 degrees.")
+    return length, repose_angle
+
+
+def _zen_ridge_base_z():
+    """Height at which the ridges sit, slightly sunk into the sand bed."""
+    return _ZEN_BED_THICKNESS - min(
+        _ZEN_BED_THICKNESS * 0.25, max(0.002, _ZEN_TOLERANCE * 2.0)
+    )
+
+
 def _zen_ripple_dimensions(center_x, center_y, outer_radius, half):
     outer_radius *= 1.3
     available_radius = half - max(abs(center_x), abs(center_y))
@@ -353,17 +436,11 @@ def _zen_ripple_pattern(
             )
         ridges.append(ridge)
 
-    sphere_radius = min(length * 0.018, inner_radius * 0.4)
-    sphere_embed = min(sphere_radius * 0.4, base_z + _ZEN_FLOOR_THICKNESS)
+    (stone_x, stone_y, stone_z), sphere_radius = _zen_stone(
+        center_x, center_y, inner_radius, length, base_z
+    )
     sphere_mesh = rg.Mesh.CreateFromSphere(
-        rg.Sphere(
-            rg.Point3d(
-                center_x,
-                center_y,
-                base_z + sphere_radius - sphere_embed,
-            ),
-            sphere_radius,
-        ),
+        rg.Sphere(rg.Point3d(stone_x, stone_y, stone_z), sphere_radius),
         32,
         16,
     )
@@ -372,16 +449,28 @@ def _zen_ripple_pattern(
     return ridges, sphere_mesh
 
 
-def _zen_corner_ripple_ridges(
+def _zen_stone(center_x, center_y, inner_radius, length, base_z):
+    """Centre and radius of the small stone sphere in the middle of one ripple."""
+    sphere_radius = min(length * 0.018, inner_radius * 0.4)
+    sphere_embed = min(sphere_radius * 0.4, base_z + _ZEN_FLOOR_THICKNESS)
+    center = (center_x, center_y, base_z + sphere_radius - sphere_embed)
+    return center, sphere_radius
+
+
+def _zen_corner_ripple_layout(
     corner_x_sign,
     corner_y_sign,
     length,
     repose_angle,
-    base_z,
     half,
     ripple_patterns,
 ):
-    """Create clipped quarter-circle ridges in one open tray corner."""
+    """
+    Pure-math layout of the quarter-circle ridges in one open tray corner.
+
+    Returns a dict with the ridge cross-section (base_half_width, crest_width,
+    ridge_height) and 'arcs': one list of (x, y) points per ring, outermost first.
+    """
     base_half_width = length * 0.013
     crest_width = length * 0.0027
     ridge_height = (base_half_width - crest_width) * math.tan(
@@ -416,7 +505,7 @@ def _zen_corner_ripple_ridges(
     ring_count = 7
     spacing = (outer_radius - inner_radius) / (ring_count - 1)
     edge_clearance = length * 0.02
-    ridges = []
+    arcs = []
 
     for ring_index in range(ring_count):
         radius = outer_radius - ring_index * spacing
@@ -431,13 +520,41 @@ def _zen_corner_ripple_ridges(
             t = float(sample_index) / (sample_count - 1)
             angle = start_angle + (end_angle - start_angle) * t
             points.append(
-                rg.Point3d(
+                (
                     corner_x + inward_x * radius * math.cos(angle),
                     corner_y + inward_y * radius * math.sin(angle),
-                    base_z,
                 )
             )
+        arcs.append(points)
 
+    return {
+        "base_half_width": base_half_width,
+        "crest_width": crest_width,
+        "ridge_height": ridge_height,
+        "arcs": arcs,
+    }
+
+
+def _zen_corner_ripple_ridges(
+    corner_x_sign,
+    corner_y_sign,
+    length,
+    repose_angle,
+    base_z,
+    half,
+    ripple_patterns,
+):
+    """Create clipped quarter-circle ridges in one open tray corner."""
+    layout = _zen_corner_ripple_layout(
+        corner_x_sign, corner_y_sign, length, repose_angle, half, ripple_patterns
+    )
+    base_half_width = layout["base_half_width"]
+    crest_width = layout["crest_width"]
+    ridge_height = layout["ridge_height"]
+    ridges = []
+
+    for ring_index, arc in enumerate(layout["arcs"]):
+        points = [rg.Point3d(x, y, base_z) for x, y in arc]
         curve = rg.Curve.CreateInterpolatedCurve(
             points, 3, rg.CurveKnotStyle.Chord
         )
@@ -583,63 +700,14 @@ def zen_sand_garden(length=3.0, repose_angle=34.0):
     type independently. Pattern proportions scale with the tray length.
     Lengths use the active Rhino model units.
     """
-    length = float(length)
-    repose_angle = float(repose_angle)
-    if not math.isfinite(length) or length <= 0.0:
-        raise ValueError("length must be positive and finite.")
-    if length < 0.5:
-        raise ValueError("length must be at least 0.5 model units.")
-    if not math.isfinite(repose_angle) or not 25.0 <= repose_angle <= 42.0:
-        raise ValueError("repose_angle must be finite and between 25 and 42 degrees.")
+    length, repose_angle = _zen_validate(length, repose_angle)
 
     half = length / 2.0
-    outer = half + _ZEN_WALL_THICKNESS
-    tray = [
-        rg.Box(
-            rg.Plane.WorldXY,
-            rg.Interval(-outer, outer),
-            rg.Interval(-outer, outer),
-            rg.Interval(-_ZEN_FLOOR_THICKNESS, 0.0),
-        ).ToBrep(),
-        rg.Box(
-            rg.Plane.WorldXY,
-            rg.Interval(-outer, -half),
-            rg.Interval(-outer, outer),
-            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
-        ).ToBrep(),
-        rg.Box(
-            rg.Plane.WorldXY,
-            rg.Interval(half, outer),
-            rg.Interval(-outer, outer),
-            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
-        ).ToBrep(),
-        rg.Box(
-            rg.Plane.WorldXY,
-            rg.Interval(-half, half),
-            rg.Interval(-outer, -half),
-            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
-        ).ToBrep(),
-        rg.Box(
-            rg.Plane.WorldXY,
-            rg.Interval(-half, half),
-            rg.Interval(half, outer),
-            rg.Interval(0.0, _ZEN_TRAY_DEPTH),
-        ).ToBrep(),
-    ]
+    tray = _zen_tray(length)
 
     sand_bed = _zen_sand_bed(length, half)
-    base_z = _ZEN_BED_THICKNESS - min(
-        _ZEN_BED_THICKNESS * 0.25, max(0.002, _ZEN_TOLERANCE * 2.0)
-    )
-    ripple_patterns = [
-        (-0.31, -0.31, 0.14, 5),
-        (-0.22, -0.16, 0.12, 4),
-        (-0.12, -0.04, 0.15, 6),
-        (0.00, 0.08, 0.16, 5),
-        (0.12, 0.18, 0.13, 4),
-        (0.23, 0.27, 0.14, 5),
-        (0.34, 0.34, 0.12, 5),
-    ]
+    base_z = _zen_ridge_base_z()
+    ripple_patterns = _ZEN_RIPPLE_PATTERNS
     ridges = []
     spheres = []
     for center_x, center_y, radius, ring_count in ripple_patterns:
@@ -656,7 +724,7 @@ def zen_sand_garden(length=3.0, repose_angle=34.0):
         ridges.extend(pattern_ridges)
         spheres.append(sphere_mesh)
 
-    for corner_x_sign, corner_y_sign in ((-1.0, 1.0), (1.0, -1.0)):
+    for corner_x_sign, corner_y_sign in _ZEN_CORNERS:
         ridges.extend(
             _zen_corner_ripple_ridges(
                 corner_x_sign,
@@ -670,3 +738,607 @@ def zen_sand_garden(length=3.0, repose_angle=34.0):
         )
 
     return tray, sand_bed, ridges, spheres
+
+
+# ---------------------------------------------------------------------------
+# 5. simulated Zen garden: sand falls from a height and settles
+# ---------------------------------------------------------------------------
+#
+# The same composition as zen_sand_garden, but no sand is modelled as a Brep.
+# A funnel pours grains from `drop_height`: first a level rain for the bed,
+# then along every ring and corner arc of the zen layout. Each grain falls
+# under gravity and, once it lands, follows the rule of the 3D falling-sand
+# voxel automaton from exercises/material-processes-0/sand_pouring_simulation:
+# go straight down if free, otherwise one voxel down into a random free
+# lower neighbour (of the 8), until it can not move any more.
+#
+# Dry sand never overhangs, so the voxel grid is stored sparsely: one integer
+# column height per cell. A voxel is cell wide and cell * tan(repose) high,
+# so "one cell sideways, one voxel down" is exactly the angle of repose.
+
+_SIM_GRAVITY = 9.81            # m/s2, as in the falling-disk exercise
+_SIM_TIME_STEP = 1.0 / 60.0    # s per tick; landing is found per column
+_SIM_STABLE_STEPS = 12         # quiet ticks before "Finished" (as in exercise)
+_SIM_PATH_SAMPLES = 0.01       # max spacing of pour-path points, x tray length
+_SIM_SAND_DARK = (150, 118, 72)
+_SIM_SAND_LIGHT = (236, 214, 164)
+_SIM_NEIGHBOURS = [
+    (di, dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di != 0 or dj != 0
+]
+
+
+def zen_pour_program(length=3.0, repose_angle=34.0):
+    """
+    Describe where and how much sand the funnel pours for the Zen garden.
+
+    Uses the same layout as zen_sand_garden (ripple centres, ring spacing,
+    corner arcs, stones), but returns plain numbers instead of Breps.
+
+    Returns a dict:
+        length, repose_angle, bed  : tray length, angle of repose, bed thickness
+        stones : list of ((x, y, z), radius) -- the central stone spheres
+        paths  : list of dicts {"points": [(x, y), ...], "closed": bool,
+                 "area": cross-section area of the ridge poured along it}
+    """
+    length, repose_angle = _zen_validate(length, repose_angle)
+    half = length / 2.0
+    base_z = _zen_ridge_base_z()
+    slope = math.tan(math.radians(repose_angle))
+    sample_spacing = length * _SIM_PATH_SAMPLES
+
+    stones = []
+    paths = []
+    for center_x, center_y, radius, ring_count in _ZEN_RIPPLE_PATTERNS:
+        center_x *= length
+        center_y *= length
+        outer_radius, spacing, slope_run, available_radius = _zen_ripple_dimensions(
+            center_x, center_y, radius * length, half
+        )
+        ridge_height = slope_run * slope
+        inner_radius = outer_radius - spacing * (ring_count - 1)
+        if inner_radius <= slope_run:
+            raise ValueError("The ridge pattern is too small for its ring count.")
+        if outer_radius + slope_run > available_radius + _ZEN_TOLERANCE:
+            raise ValueError("A sand ridge extends outside the tray.")
+
+        for ring_index in range(ring_count):
+            ring_radius = outer_radius - ring_index * spacing
+            count = max(24, int(math.ceil(2.0 * math.pi * ring_radius / sample_spacing)))
+            points = [
+                (
+                    center_x + ring_radius * math.cos(2.0 * math.pi * k / count),
+                    center_y + ring_radius * math.sin(2.0 * math.pi * k / count),
+                )
+                for k in range(count)
+            ]
+            # triangular ridge profile of _zen_ripple_pattern: base 2*run, height h
+            paths.append({"points": points, "closed": True,
+                          "area": slope_run * ridge_height})
+        stones.append(_zen_stone(center_x, center_y, inner_radius, length, base_z))
+
+    for corner_x_sign, corner_y_sign in _ZEN_CORNERS:
+        layout = _zen_corner_ripple_layout(
+            corner_x_sign, corner_y_sign, length, repose_angle, half,
+            _ZEN_RIPPLE_PATTERNS,
+        )
+        # trapezoid profile of _ridge_brep: base 2*half width, crest 2*crest width
+        area = (layout["base_half_width"] + layout["crest_width"]) * layout["ridge_height"]
+        for arc in layout["arcs"]:
+            paths.append({"points": arc, "closed": False, "area": area})
+
+    return {
+        "length": length,
+        "repose_angle": repose_angle,
+        "bed": _ZEN_BED_THICKNESS,
+        "stones": stones,
+        "paths": paths,
+    }
+
+
+# Flow pattern: raked lines that stream around three stone islands.
+# Each island: centre (x, y) and stones (dx, dy, radius), as fractions of the
+# tray length, and the number of rings raked around it (3 + 2 + 2 stones).
+_ZEN_FLOW_ISLANDS = [
+    ((-0.22, 0.12), [(0.0, 0.0, 0.045), (0.055, -0.035, 0.028), (-0.04, -0.045, 0.02)], 4),
+    ((0.24, -0.20), [(0.0, 0.0, 0.035), (0.045, 0.02, 0.02)], 3),
+    ((0.27, 0.30), [(0.0, 0.0, 0.028), (-0.035, 0.025, 0.016)], 2),
+]
+_ZEN_FLOW_ANGLE = 12.0         # direction the lines run, degrees from +X
+_ZEN_FLOW_SPACING = 0.033      # line spacing, x tray length
+_ZEN_FLOW_RING_SPACING = 0.7   # ring spacing, x line spacing
+_ZEN_FLOW_RIDGE_RUN = 0.22     # half base width of a raked ridge, x line spacing
+_ZEN_FLOW_STONE_SINK = 0.45    # part of a stone's diameter sunk below the floor
+
+
+def _flow_velocity(x, y, islands, angle):
+    """
+    Unit direction of potential flow past cylinders: a uniform stream at
+    `angle` plus one doublet per island, so every island zone (radius R) is
+    flowed around.  dw/dz = e^-ia - sum(R^2 e^ia / (z - z_k)^2), v = conj(dw/dz).
+    """
+    z = complex(x, y)
+    rotation = complex(math.cos(angle), math.sin(angle))
+    dwdz = rotation.conjugate()
+    for (cx, cy), zone in islands:
+        d = z - complex(cx, cy)
+        dwdz -= zone * zone * rotation / (d * d)
+    v = dwdz.conjugate()
+    speed = abs(v)
+    if speed < 1e-12:
+        return 0.0, 0.0
+    return v.real / speed, v.imag / speed
+
+
+def _flow_streamline(start, islands, angle, step, half, margin, max_steps):
+    """
+    Trace one streamline with RK4 from `start` downstream. Returns the parts
+    of it that lie inside the tray (minus `margin`), as lists of (x, y).
+    The trace stops early if it enters an island zone.
+    """
+    limit = half - margin
+    runs, current = [], []
+    x, y = start
+    for _ in range(max_steps):
+        inside = abs(x) <= limit and abs(y) <= limit
+        in_zone = any(math.hypot(x - cx, y - cy) < zone * 0.98
+                      for (cx, cy), zone in islands)
+        if in_zone:
+            break
+        if inside:
+            current.append((x, y))
+        elif current:
+            runs.append(current)
+            current = []
+        k1 = _flow_velocity(x, y, islands, angle)
+        k2 = _flow_velocity(x + 0.5 * step * k1[0], y + 0.5 * step * k1[1], islands, angle)
+        k3 = _flow_velocity(x + 0.5 * step * k2[0], y + 0.5 * step * k2[1], islands, angle)
+        k4 = _flow_velocity(x + step * k3[0], y + step * k3[1], islands, angle)
+        x += step * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0]) / 6.0
+        y += step * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1]) / 6.0
+        if (x * math.cos(angle) + y * math.sin(angle)) > 2.0 * half:
+            break                      # well past the tray
+    if current:
+        runs.append(current)
+    return runs
+
+
+def zen_flow_program(length=3.0, repose_angle=34.0):
+    """
+    Pour programme for the "flow around stone islands" garden.
+
+    Raked lines run across the tray and bend around three stone islands
+    (3 + 2 + 2 stones) as streamlines of water flowing past rocks; every
+    island is wrapped in concentric rings. Same return format as
+    zen_pour_program, so the simulation can pour either.
+    """
+    length, repose_angle = _zen_validate(length, repose_angle)
+    half = length / 2.0
+    slope = math.tan(math.radians(repose_angle))
+    spacing = _ZEN_FLOW_SPACING * length
+    ring_spacing = _ZEN_FLOW_RING_SPACING * spacing
+    ridge_run = _ZEN_FLOW_RIDGE_RUN * spacing
+    area = ridge_run * ridge_run * slope           # triangle at repose
+    margin = 0.02 * length                         # as the corner arcs
+    sample_spacing = length * _SIM_PATH_SAMPLES
+
+    stones, paths, islands = [], [], []
+    for (ix, iy), island_stones, ring_count in _ZEN_FLOW_ISLANDS:
+        cx, cy = ix * length, iy * length
+        cluster = 0.0
+        for dx, dy, r in island_stones:
+            radius = r * length
+            sx, sy = cx + dx * length, cy + dy * length
+            stones.append(((sx, sy, radius * (1.0 - 2.0 * _ZEN_FLOW_STONE_SINK)), radius))
+            cluster = max(cluster, math.hypot(sx - cx, sy - cy) + radius)
+        first = cluster + 0.6 * spacing
+        for k in range(ring_count):
+            ring_radius = first + k * ring_spacing
+            count = max(24, int(math.ceil(2.0 * math.pi * ring_radius / sample_spacing)))
+            points = [
+                (cx + ring_radius * math.cos(2.0 * math.pi * j / count),
+                 cy + ring_radius * math.sin(2.0 * math.pi * j / count))
+                for j in range(count)
+            ]
+            paths.append({"points": points, "closed": True, "area": area})
+        zone = first + (ring_count - 1) * ring_spacing + 0.5 * spacing
+        if max(abs(cx), abs(cy)) + zone > half - margin:
+            raise ValueError("A stone island does not fit inside the tray.")
+        islands.append(((cx, cy), zone))
+    for a in range(len(islands)):
+        for b in range(a + 1, len(islands)):
+            (ax, ay), za = islands[a]
+            (bx, by), zb = islands[b]
+            if math.hypot(ax - bx, ay - by) < za + zb + spacing:
+                raise ValueError("Two stone islands are too close together.")
+
+    angle = math.radians(_ZEN_FLOW_ANGLE)
+    along = (math.cos(angle), math.sin(angle))
+    across = (-math.sin(angle), math.cos(angle))
+    reach = 1.5 * half                             # covers the rotated tray
+    steps = int(6.0 * length / (0.25 * spacing))
+    count = int(math.ceil(reach / spacing))
+    for k in range(-count, count):
+        offset = (k + 0.5) * spacing               # never on a dividing line
+        start = (-2.0 * half * along[0] + offset * across[0],
+                 -2.0 * half * along[1] + offset * across[1])
+        for run in _flow_streamline(start, islands, angle, 0.25 * spacing,
+                                    half, margin, steps):
+            run_length = sum(math.hypot(b[0] - a[0], b[1] - a[1])
+                             for a, b in zip(run[:-1], run[1:]))
+            if run_length > spacing:
+                paths.append({"points": run, "closed": False, "area": area})
+
+    return {
+        "length": length,
+        "repose_angle": repose_angle,
+        "bed": _ZEN_BED_THICKNESS,
+        "stones": stones,
+        "paths": paths,
+    }
+
+
+_SIM_PATTERNS = {"flow": zen_flow_program, "rings": zen_pour_program}
+
+
+def _sim_path_stops(points, closed, count):
+    """`count` evenly spaced funnel stops along a polyline (centre of each share)."""
+    if closed:
+        points = list(points) + [points[0]]
+    lengths = [0.0]
+    for a, b in zip(points[:-1], points[1:]):
+        lengths.append(lengths[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    total = lengths[-1]
+    stops = []
+    segment = 0
+    for k in range(count):
+        s = (k + 0.5) / count * total
+        while segment < len(points) - 2 and lengths[segment + 1] < s:
+            segment += 1
+        a, b = points[segment], points[segment + 1]
+        seg_len = lengths[segment + 1] - lengths[segment]
+        t = (s - lengths[segment]) / seg_len if seg_len > 0.0 else 0.0
+        stops.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return stops, total
+
+
+def zen_sand_simulation(
+    length=3.0,
+    repose_angle=34.0,
+    drop_height=0.6,
+    cell=0.01,
+    spread=0.02,
+    seed=1,
+    pattern="flow",
+):
+    """
+    Set up a falling-sand simulation of the Zen garden (nothing poured yet).
+
+    length       : float -- inside side length of the square tray
+    repose_angle : float -- angle of repose of the dry sand (degrees, 25..42)
+    drop_height  : float -- height above the tray floor the funnel pours from
+    cell         : float -- grid resolution; voxels are cell x cell x cell*tan(repose)
+    spread       : float -- random sideways speed of the grains leaving the
+                            funnel (m/s); higher drops therefore scatter wider
+    seed         : int   -- random seed, same seed = same garden
+    pattern      : str   -- "flow" (lines streaming around stone islands) or
+                            "rings" (the ripple layout of zen_sand_garden)
+
+    Returns the state dict used by zen_sand_simulation_step / _run / _geometry.
+    """
+    pattern = str(pattern).strip().lower()
+    if pattern not in _SIM_PATTERNS:
+        raise ValueError("pattern must be one of: {}.".format(", ".join(sorted(_SIM_PATTERNS))))
+    program = _SIM_PATTERNS[pattern](length, repose_angle)
+    length = program["length"]
+    drop_height = float(drop_height)
+    cell = float(cell)
+    spread = max(0.0, float(spread))
+    if not math.isfinite(drop_height) or not 0.05 <= drop_height <= 20.0:
+        raise ValueError("drop_height must be between 0.05 and 20 model units.")
+    if not math.isfinite(cell) or not length / 1000.0 <= cell <= length / 20.0:
+        raise ValueError("cell must be between length/1000 and length/20.")
+
+    half = length / 2.0
+    count = int(round(length / cell))
+    cell = length / count
+    voxel_height = cell * math.tan(math.radians(program["repose_angle"]))
+    voxel_volume = cell * cell * voxel_height
+    rng = random.Random(int(seed))
+
+    # rigid base: tray floor (0) and the stone domes, in whole voxels
+    base = [0] * (count * count)
+    for (sx, sy, sz), radius in program["stones"]:
+        for i in range(count):
+            x = -half + (i + 0.5) * cell
+            for j in range(count):
+                y = -half + (j + 0.5) * cell
+                d2 = radius * radius - (x - sx) ** 2 - (y - sy) ** 2
+                if d2 > 0.0:
+                    top = sz + math.sqrt(d2)
+                    base[i * count + j] = max(base[i * count + j],
+                                              int(round(top / voxel_height)))
+
+    # the funnel programme: one (x, y) release point per grain, in pour order
+    emitter = []
+    # bed: rained through a sieve, one grain per cell per layer, so the bed
+    # comes out level (the last, partial layer lands on random cells)
+    bed_grains = int(round(program["bed"] * length * length / voxel_volume))
+    cells = [(i, j) for i in range(count) for j in range(count)]
+    poured = 0
+    while poured < bed_grains:
+        layer = list(cells)
+        rng.shuffle(layer)
+        for i, j in layer[: bed_grains - poured]:
+            emitter.append((
+                -half + (i + rng.random()) * cell,
+                -half + (j + rng.random()) * cell,
+            ))
+        poured += min(len(layer), bed_grains - poured)
+    funnel_paths = []
+    for path in program["paths"]:
+        _, path_length = _sim_path_stops(path["points"], path["closed"], 1)
+        grains = int(round(path["area"] * path_length / voxel_volume))
+        if grains > 0:
+            stops, _ = _sim_path_stops(path["points"], path["closed"], grains)
+            emitter.extend(stops)
+        funnel_paths.append((path["points"], path["closed"]))
+
+    return {
+        "pattern": pattern,
+        "length": length,
+        "half": half,
+        "repose_angle": program["repose_angle"],
+        "drop_height": drop_height,
+        "spread": spread,
+        "cell": cell,
+        "count": count,
+        "voxel_height": voxel_height,
+        "voxel_volume": voxel_volume,
+        "base": base,
+        "top": list(base),
+        "sand": [0] * (count * count),
+        "stones": program["stones"],
+        "funnel_paths": funnel_paths,
+        "emitter": emitter,
+        "bed_grains": bed_grains,
+        "released": 0,
+        "settled": 0,
+        "falling": [],
+        "tick": 0,
+        "stable_steps": 0,
+        "finished": False,
+        "rng": rng,
+    }
+
+
+def _sim_settle(state, i, j):
+    """
+    Voxel-automaton rule of the falling-sand exercise, for one landed grain:
+    while a neighbouring column has a free voxel one level lower, move there
+    (and drop to its top). Then the grain comes to rest on its column.
+    """
+    top = state["top"]
+    count = state["count"]
+    rng = state["rng"]
+    level = top[i * count + j]
+    while True:
+        lower = []
+        for di, dj in _SIM_NEIGHBOURS:
+            a = i + di
+            b = j + dj
+            if 0 <= a < count and 0 <= b < count and top[a * count + b] < level:
+                lower.append((a, b))
+        if not lower:
+            break
+        i, j = rng.choice(lower)
+        level = top[i * count + j]
+    index = i * count + j
+    top[index] += 1
+    state["sand"][index] += 1
+    state["settled"] += 1
+
+
+def zen_sand_simulation_step(state, ticks=1, release_per_tick=2000):
+    """
+    Advance the simulation by `ticks` time steps.
+
+    Every tick the funnel releases up to `release_per_tick` grains at the drop
+    height, all falling grains move under gravity, and every grain that reaches
+    the sand surface settles to the angle of repose.
+
+    Returns the number of grains still in the air.
+    """
+    if state["finished"]:
+        return 0
+    dt = _SIM_TIME_STEP
+    g_dt = _SIM_GRAVITY * dt
+    count = state["count"]
+    cell = state["cell"]
+    half = state["half"]
+    voxel_height = state["voxel_height"]
+    top = state["top"]
+    rng = state["rng"]
+    spread = state["spread"]
+    emitter = state["emitter"]
+
+    for _ in range(int(ticks)):
+        # release grains from the funnel
+        start = state["released"]
+        stop = min(len(emitter), start + int(release_per_tick))
+        for x, y in emitter[start:stop]:
+            state["falling"].append([
+                x, y, state["drop_height"],
+                rng.gauss(0.0, spread), rng.gauss(0.0, spread), 0.0,
+            ])
+        state["released"] = stop
+
+        # gravity, then land on the column underneath
+        airborne = []
+        for grain in state["falling"]:
+            grain[5] -= g_dt
+            grain[0] += grain[3] * dt
+            grain[1] += grain[4] * dt
+            grain[2] += grain[5] * dt
+            i = int((grain[0] + half) / cell)
+            j = int((grain[1] + half) / cell)
+            # the tray walls stop the grain sideways
+            if i < 0 or i >= count:
+                i = 0 if i < 0 else count - 1
+                grain[0] = -half + (i + 0.5) * cell
+                grain[3] = 0.0
+            if j < 0 or j >= count:
+                j = 0 if j < 0 else count - 1
+                grain[1] = -half + (j + 0.5) * cell
+                grain[4] = 0.0
+            if grain[2] <= top[i * count + j] * voxel_height:
+                _sim_settle(state, i, j)
+            else:
+                airborne.append(grain)
+        state["falling"] = airborne
+        state["tick"] += 1
+
+        if airborne or state["released"] < len(emitter):
+            state["stable_steps"] = 0
+        else:
+            state["stable_steps"] += 1
+            if state["stable_steps"] >= _SIM_STABLE_STEPS:
+                state["finished"] = True
+                break
+    return len(state["falling"])
+
+
+def zen_sand_simulation_run(state, release_per_tick=2000, max_ticks=1000000):
+    """Run the simulation until every grain has been poured and has settled."""
+    while not state["finished"] and state["tick"] < max_ticks:
+        zen_sand_simulation_step(state, 50, release_per_tick)
+    return state
+
+
+def zen_sand_simulation_report(state):
+    """
+    Material check of the current state.
+
+    Returns a dict with: released, total, falling, settled, volume (model
+    units cubed), max_slope (degrees, between sand columns), status.
+    """
+    count = state["count"]
+    top = state["top"]
+    sand = state["sand"]
+    base = state["base"]
+    max_step = 0
+    for i in range(count):
+        for j in range(count):
+            index = i * count + j
+            if not sand[index] or base[index]:
+                continue
+            for a, b in ((i + 1, j), (i, j + 1)):
+                if a < count and b < count:
+                    other = a * count + b
+                    if sand[other] and not base[other]:
+                        max_step = max(max_step, abs(top[index] - top[other]))
+    max_slope = math.degrees(math.atan(max_step * state["voxel_height"] / state["cell"]))
+    total = len(state["emitter"])
+    if state["finished"]:
+        status = "Finished"
+    elif state["released"] < total:
+        status = "Pouring"
+    else:
+        status = "Settling"
+    return {
+        "released": state["released"],
+        "total": total,
+        "falling": len(state["falling"]),
+        "settled": state["settled"],
+        "volume": state["settled"] * state["voxel_volume"],
+        "max_slope": max_slope,
+        "status": status,
+    }
+
+
+def zen_sand_simulation_geometry(state, max_grain_points=5000):
+    """
+    Rhino geometry of the current simulation state.
+
+    Returns (tray, stones, sand, grains, funnel, report):
+        tray   : list of Brep -- floor and walls of the tray
+        stones : list of Mesh -- the stone spheres
+        sand   : Rhino.Geometry.Mesh -- sand surface, vertex-coloured by height
+        grains : list of Point3d -- grains in the air (at most max_grain_points)
+        funnel : list of PolylineCurve -- funnel routes at the drop height
+        report : str -- material report and status
+    """
+    from System.Drawing import Color
+
+    count = state["count"]
+    cell = state["cell"]
+    half = state["half"]
+    voxel_height = state["voxel_height"]
+    top = state["top"]
+
+    # vertices on the cell corners, height = mean of the adjacent columns
+    heights = []
+    for i in range(count + 1):
+        for j in range(count + 1):
+            total = 0
+            n = 0
+            for a in (i - 1, i):
+                for b in (j - 1, j):
+                    if 0 <= a < count and 0 <= b < count:
+                        total += top[a * count + b]
+                        n += 1
+            heights.append(total * voxel_height / n)
+    low = min(heights)
+    high = max(heights)
+    span = high - low if high > low else 1.0
+
+    sand = rg.Mesh()
+    for i in range(count + 1):
+        x = -half + i * cell
+        for j in range(count + 1):
+            z = heights[i * (count + 1) + j]
+            sand.Vertices.Add(x, -half + j * cell, z)
+            t = (z - low) / span
+            sand.VertexColors.Add(Color.FromArgb(*[
+                int(dark + (light - dark) * t)
+                for dark, light in zip(_SIM_SAND_DARK, _SIM_SAND_LIGHT)
+            ]))
+    for i in range(count):
+        for j in range(count):
+            a = i * (count + 1) + j
+            b = (i + 1) * (count + 1) + j
+            sand.Faces.AddFace(a, b, b + 1, a + 1)
+    sand.Normals.ComputeNormals()
+    sand.Compact()
+
+    falling = state["falling"]
+    stride = max(1, len(falling) // max(1, int(max_grain_points)))
+    grains = [rg.Point3d(g[0], g[1], g[2]) for g in falling[::stride]]
+
+    funnel = []
+    for points, closed in state["funnel_paths"]:
+        pts = [rg.Point3d(x, y, state["drop_height"]) for x, y in points]
+        if closed:
+            pts.append(pts[0])
+        funnel.append(rg.PolylineCurve(pts))
+
+    tray = _zen_tray(state["length"])
+    stones = [
+        rg.Mesh.CreateFromSphere(rg.Sphere(rg.Point3d(*center), radius), 32, 16)
+        for center, radius in state["stones"]
+    ]
+
+    info = zen_sand_simulation_report(state)
+    report = "\n".join([
+        "status       : {}".format(info["status"]),
+        "pattern      : {}".format(state["pattern"]),
+        "grains       : {} / {} poured, {} in the air".format(
+            info["released"], info["total"], info["falling"]),
+        "grid         : {0} x {0} cells of {1:.4f}, voxel height {2:.4f}".format(
+            count, cell, voxel_height),
+        "drop height  : {:.3f}  (fall time {:.2f} s)".format(
+            state["drop_height"], math.sqrt(2.0 * state["drop_height"] / _SIM_GRAVITY)),
+        "sand volume  : {:.4f} units3".format(info["volume"]),
+        "max slope    : {:.1f} deg (angle of repose {:.1f} deg)".format(
+            info["max_slope"], state["repose_angle"]),
+    ])
+    return tray, stones, sand, grains, funnel, report
