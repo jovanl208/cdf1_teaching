@@ -759,6 +759,7 @@ def zen_sand_garden(length=3.0, repose_angle=34.0):
 _SIM_GRAVITY = 9.81            # m/s2, as in the falling-disk exercise
 _SIM_TIME_STEP = 1.0 / 60.0    # s per tick; landing is found per column
 _SIM_STABLE_STEPS = 12         # quiet ticks before "Finished" (as in exercise)
+_SIM_HEADROOM = 4              # voxels above the highest column where grains wake
 _SIM_PATH_SAMPLES = 0.01       # max spacing of pour-path points, x tray length
 _SIM_SAND_DARK = (150, 118, 72)
 _SIM_SAND_LIGHT = (236, 214, 164)
@@ -1025,9 +1026,11 @@ def zen_sand_simulation(
 
     Returns the state dict used by zen_sand_simulation_step / _run / _geometry.
     """
+    received = pattern
     pattern = str(pattern).strip().lower()
     if pattern not in _SIM_PATTERNS:
-        raise ValueError("pattern must be one of: {}.".format(", ".join(sorted(_SIM_PATTERNS))))
+        raise ValueError("pattern must be one of: {}; got {!r}.".format(
+            ", ".join(sorted(_SIM_PATTERNS)), received))
     program = _SIM_PATTERNS[pattern](length, repose_angle)
     length = program["length"]
     drop_height = float(drop_height)
@@ -1048,9 +1051,13 @@ def zen_sand_simulation(
     # rigid base: tray floor (0) and the stone domes, in whole voxels
     base = [0] * (count * count)
     for (sx, sy, sz), radius in program["stones"]:
-        for i in range(count):
+        i0 = max(0, int((sx - radius + half) / cell) - 1)
+        i1 = min(count, int((sx + radius + half) / cell) + 2)
+        j0 = max(0, int((sy - radius + half) / cell) - 1)
+        j1 = min(count, int((sy + radius + half) / cell) + 2)
+        for i in range(i0, i1):
             x = -half + (i + 0.5) * cell
-            for j in range(count):
+            for j in range(j0, j1):
                 y = -half + (j + 0.5) * cell
                 d2 = radius * radius - (x - sx) ** 2 - (y - sy) ** 2
                 if d2 > 0.0:
@@ -1103,7 +1110,18 @@ def zen_sand_simulation(
         "bed_grains": bed_grains,
         "released": 0,
         "settled": 0,
-        "falling": [],
+        "active": [],          # grains low enough to land: checked every tick
+        "sleeping": {},        # wake tick -> grains still high above all sand
+        "sleeping_count": 0,
+        "max_top": max(base) if base else 0,
+        "cap_level": (max(base) if base else 0) + _SIM_HEADROOM,
+        "dirty": set(),        # columns changed since the last display update
+        "neighbours": [di * count + dj for di, dj in _SIM_NEIGHBOURS],
+        "expected_top": program["bed"] + max(
+            [math.sqrt(path["area"] * math.tan(math.radians(program["repose_angle"])))
+             for path in program["paths"]] or [0.0]),
+        "display": None,
+        "max_slope": None,
         "tick": 0,
         "stable_steps": 0,
         "finished": False,
@@ -1120,22 +1138,88 @@ def _sim_settle(state, i, j):
     top = state["top"]
     count = state["count"]
     rng = state["rng"]
-    level = top[i * count + j]
+    offsets = state["neighbours"]
+    last = count - 1
+    index = i * count + j
+    level = top[index]
     while True:
-        lower = []
-        for di, dj in _SIM_NEIGHBOURS:
-            a = i + di
-            b = j + dj
-            if 0 <= a < count and 0 <= b < count and top[a * count + b] < level:
-                lower.append((a, b))
+        if 0 < i < last and 0 < j < last:
+            # interior column: flat offsets, same order as _SIM_NEIGHBOURS
+            lower = [index + o for o in offsets if top[index + o] < level]
+        else:
+            lower = []
+            for di, dj in _SIM_NEIGHBOURS:
+                a = i + di
+                b = j + dj
+                if 0 <= a < count and 0 <= b < count and top[a * count + b] < level:
+                    lower.append(a * count + b)
         if not lower:
             break
-        i, j = rng.choice(lower)
-        level = top[i * count + j]
-    index = i * count + j
+        index = rng.choice(lower)
+        i, j = divmod(index, count)
+        level = top[index]
     top[index] += 1
     state["sand"][index] += 1
     state["settled"] += 1
+    state["dirty"].add(index)
+    if top[index] > state["max_top"]:
+        state["max_top"] = top[index]
+
+
+def _sim_wake_tick(state, release_tick):
+    """
+    First tick at which a grain released at `release_tick` could reach the
+    highest column (+ headroom). Before that it can not land anywhere, so it
+    sleeps and costs nothing. One tick early, to be safe from rounding.
+    """
+    dt = _SIM_TIME_STEP
+    fall = 0.5 * _SIM_GRAVITY * dt * dt
+    drop = state["drop_height"] - state["cap_level"] * state["voxel_height"]
+    if drop <= 0.0:
+        return release_tick
+    # smallest age k with fall * k * (k + 1) >= drop
+    k = int(math.ceil((-1.0 + math.sqrt(1.0 + 4.0 * drop / fall)) / 2.0))
+    return release_tick + max(0, k - 2)
+
+
+def _sim_sleep(state, grain, tick):
+    """Put a grain to sleep until its wake tick, or into `active` if due now."""
+    wake = _sim_wake_tick(state, grain[4])
+    if wake <= tick:
+        return True
+    state["sleeping"].setdefault(wake, []).append(grain)
+    state["sleeping_count"] += 1
+    return False
+
+
+def _sim_rebucket(state, tick):
+    """
+    The highest column rose past the cap: wake times move earlier. Re-sort
+    every sleeping grain; return those already due, in release order.
+    """
+    state["cap_level"] = state["max_top"] + _SIM_HEADROOM
+    grains = [g for wake in sorted(state["sleeping"]) for g in state["sleeping"][wake]]
+    grains.sort(key=lambda g: g[5])
+    state["sleeping"] = {}
+    state["sleeping_count"] = 0
+    return [g for g in grains if _sim_sleep(state, g, tick)]
+
+
+def _sim_grain_position(state, grain):
+    """Position of a falling grain at the current tick (closed form, walls clamp)."""
+    dt = _SIM_TIME_STEP
+    age = state["tick"] - grain[4]
+    half = state["half"]
+    limit = half - 0.5 * state["cell"]
+    x = min(max(grain[0] + grain[2] * dt * age, -limit), limit)
+    y = min(max(grain[1] + grain[3] * dt * age, -limit), limit)
+    z = state["drop_height"] - 0.5 * _SIM_GRAVITY * dt * dt * age * (age + 1)
+    return x, y, z
+
+
+def _sim_airborne(state):
+    """Number of grains in the air (active + sleeping)."""
+    return len(state["active"]) + state["sleeping_count"]
 
 
 def zen_sand_simulation_step(state, ticks=1, release_per_tick=2000):
@@ -1146,12 +1230,17 @@ def zen_sand_simulation_step(state, ticks=1, release_per_tick=2000):
     height, all falling grains move under gravity, and every grain that reaches
     the sand surface settles to the angle of repose.
 
+    Falling is computed in closed form (z_k = H - g dt^2 k (k + 1) / 2, the
+    exact result of v -= g dt, z += v dt), so a grain high above all sand is
+    not touched until it could land ("sleeping"); only grains near the surface
+    are checked each tick. Grains still land in release order, so the result
+    is the same as checking every grain every tick.
+
     Returns the number of grains still in the air.
     """
     if state["finished"]:
         return 0
     dt = _SIM_TIME_STEP
-    g_dt = _SIM_GRAVITY * dt
     count = state["count"]
     cell = state["cell"]
     half = state["half"]
@@ -1160,51 +1249,62 @@ def zen_sand_simulation_step(state, ticks=1, release_per_tick=2000):
     rng = state["rng"]
     spread = state["spread"]
     emitter = state["emitter"]
+    drop_height = state["drop_height"]
+    fall = 0.5 * _SIM_GRAVITY * dt * dt     # z_k = H - g dt^2 k (k + 1) / 2
 
-    for _ in range(int(ticks)):
-        # release grains from the funnel
-        start = state["released"]
-        stop = min(len(emitter), start + int(release_per_tick))
-        for x, y in emitter[start:stop]:
-            state["falling"].append([
-                x, y, state["drop_height"],
-                rng.gauss(0.0, spread), rng.gauss(0.0, spread), 0.0,
-            ])
-        state["released"] = stop
-
-        # gravity, then land on the column underneath
+    def land(grains, tick):
+        """Check grains (in release order); return those still in the air."""
         airborne = []
-        for grain in state["falling"]:
-            grain[5] -= g_dt
-            grain[0] += grain[3] * dt
-            grain[1] += grain[4] * dt
-            grain[2] += grain[5] * dt
-            i = int((grain[0] + half) / cell)
-            j = int((grain[1] + half) / cell)
+        for grain in grains:
+            age = tick - grain[4] + 1
+            z = drop_height - fall * age * (age + 1)
+            i = int((grain[0] + grain[2] * dt * age + half) / cell)
+            j = int((grain[1] + grain[3] * dt * age + half) / cell)
             # the tray walls stop the grain sideways
             if i < 0 or i >= count:
                 i = 0 if i < 0 else count - 1
-                grain[0] = -half + (i + 0.5) * cell
-                grain[3] = 0.0
             if j < 0 or j >= count:
                 j = 0 if j < 0 else count - 1
-                grain[1] = -half + (j + 0.5) * cell
-                grain[4] = 0.0
-            if grain[2] <= top[i * count + j] * voxel_height:
+            if z <= top[i * count + j] * voxel_height:
                 _sim_settle(state, i, j)
             else:
                 airborne.append(grain)
-        state["falling"] = airborne
+        return airborne
+
+    for _ in range(int(ticks)):
+        tick = state["tick"]
+        # grains that come within reach of the sand this tick
+        woken = state["sleeping"].pop(tick, [])
+        state["sleeping_count"] -= len(woken)
+        active = state["active"] + woken
+
+        # release grains from the funnel: [x0, y0, vx, vy, release tick, id]
+        start = state["released"]
+        stop = min(len(emitter), start + int(release_per_tick))
+        for n in range(start, stop):
+            x, y = emitter[n]
+            grain = [x, y, rng.gauss(0.0, spread), rng.gauss(0.0, spread), tick, n]
+            if _sim_sleep(state, grain, tick):
+                active.append(grain)
+        state["released"] = stop
+
+        # gravity, then land on the column underneath
+        airborne = land(active, tick)
+        # sand rose above the cap: re-sort the sleepers, land the ones due now
+        while state["max_top"] > state["cap_level"]:
+            due = _sim_rebucket(state, tick)
+            airborne.extend(land(due, tick))
+        state["active"] = airborne
         state["tick"] += 1
 
-        if airborne or state["released"] < len(emitter):
+        if _sim_airborne(state) or state["released"] < len(emitter):
             state["stable_steps"] = 0
         else:
             state["stable_steps"] += 1
             if state["stable_steps"] >= _SIM_STABLE_STEPS:
                 state["finished"] = True
                 break
-    return len(state["falling"])
+    return _sim_airborne(state)
 
 
 def zen_sand_simulation_run(state, release_per_tick=2000, max_ticks=1000000):
@@ -1214,13 +1314,8 @@ def zen_sand_simulation_run(state, release_per_tick=2000, max_ticks=1000000):
     return state
 
 
-def zen_sand_simulation_report(state):
-    """
-    Material check of the current state.
-
-    Returns a dict with: released, total, falling, settled, volume (model
-    units cubed), max_slope (degrees, between sand columns), status.
-    """
+def _sim_max_slope(state):
+    """Steepest slope between two sand columns, in degrees (scans the grid)."""
     count = state["count"]
     top = state["top"]
     sand = state["sand"]
@@ -1236,10 +1331,25 @@ def zen_sand_simulation_report(state):
                     other = a * count + b
                     if sand[other] and not base[other]:
                         max_step = max(max_step, abs(top[index] - top[other]))
-    max_slope = math.degrees(math.atan(max_step * state["voxel_height"] / state["cell"]))
+    return math.degrees(math.atan(max_step * state["voxel_height"] / state["cell"]))
+
+
+def zen_sand_simulation_report(state):
+    """
+    Material check of the current state.
+
+    Returns a dict with: released, total, falling, settled, volume (model
+    units cubed), max_slope (degrees between sand columns; None while the
+    sand is still moving, the grid scan is only done once at the end),
+    status.
+    """
     total = len(state["emitter"])
+    max_slope = None
     if state["finished"]:
         status = "Finished"
+        if state.get("max_slope") is None:
+            state["max_slope"] = _sim_max_slope(state)
+        max_slope = state["max_slope"]
     elif state["released"] < total:
         status = "Pouring"
     else:
@@ -1247,7 +1357,7 @@ def zen_sand_simulation_report(state):
     return {
         "released": state["released"],
         "total": total,
-        "falling": len(state["falling"]),
+        "falling": _sim_airborne(state),
         "settled": state["settled"],
         "volume": state["settled"] * state["voxel_volume"],
         "max_slope": max_slope,
@@ -1255,7 +1365,111 @@ def zen_sand_simulation_report(state):
     }
 
 
-def zen_sand_simulation_geometry(state, max_grain_points=5000):
+_SIM_COLOUR_LEVELS = 64
+
+
+def _sim_corner_height(state, vertex):
+    """Height of a mesh vertex (cell corner): mean of the adjacent columns."""
+    count = state["count"]
+    top = state["top"]
+    i, j = divmod(vertex, count + 1)
+    total = 0
+    n = 0
+    for a in (i - 1, i):
+        if 0 <= a < count:
+            for b in (j - 1, j):
+                if 0 <= b < count:
+                    total += top[a * count + b]
+                    n += 1
+    return total * state["voxel_height"] / n
+
+
+def _sim_colour_level(state, z):
+    """Colour index of a height on the fixed scale 0 .. expected top of the sand."""
+    t = z / state["expected_top"] if state["expected_top"] > 0.0 else 0.0
+    return min(_SIM_COLOUR_LEVELS - 1, max(0, int(t * (_SIM_COLOUR_LEVELS - 1) + 0.5)))
+
+
+def _sim_display(state):
+    """
+    Display cache: the sand mesh is built once, then only the vertices of
+    columns that changed (state["dirty"]) are moved and recoloured. Tray,
+    stones and funnel paths never change, so they are built once.
+    """
+    from System.Drawing import Color
+
+    count = state["count"]
+    cell = state["cell"]
+    half = state["half"]
+    display = state["display"]
+    if display is None:
+        palette = [
+            Color.FromArgb(*[
+                int(dark + (light - dark) * k / (_SIM_COLOUR_LEVELS - 1))
+                for dark, light in zip(_SIM_SAND_DARK, _SIM_SAND_LIGHT)
+            ])
+            for k in range(_SIM_COLOUR_LEVELS)
+        ]
+        vertex_z = [_sim_corner_height(state, v) for v in range((count + 1) * (count + 1))]
+        mesh = rg.Mesh()
+        for i in range(count + 1):
+            x = -half + i * cell
+            for j in range(count + 1):
+                z = vertex_z[i * (count + 1) + j]
+                mesh.Vertices.Add(x, -half + j * cell, z)
+                mesh.VertexColors.Add(palette[_sim_colour_level(state, z)])
+        for i in range(count):
+            for j in range(count):
+                a = i * (count + 1) + j
+                b = (i + 1) * (count + 1) + j
+                mesh.Faces.AddFace(a, b, b + 1, a + 1)
+        funnel = []
+        for points, closed in state["funnel_paths"]:
+            pts = [rg.Point3d(x, y, state["drop_height"]) for x, y in points]
+            if closed:
+                pts.append(pts[0])
+            funnel.append(rg.PolylineCurve(pts))
+        display = state["display"] = {
+            "mesh": mesh,
+            "vertex_z": vertex_z,
+            "palette": palette,
+            "tray": _zen_tray(state["length"]),
+            "stones": [
+                rg.Mesh.CreateFromSphere(rg.Sphere(rg.Point3d(*center), radius), 32, 16)
+                for center, radius in state["stones"]
+            ],
+            "funnel": funnel,
+            "updates": (count + 1) * (count + 1),
+        }
+        state["dirty"] = set()
+    else:
+        mesh = display["mesh"]
+        vertex_z = display["vertex_z"]
+        palette = display["palette"]
+        corners = set()
+        row = count + 1
+        for index in state["dirty"]:
+            i, j = divmod(index, count)
+            v = i * row + j
+            corners.update((v, v + 1, v + row, v + row + 1))
+        state["dirty"] = set()
+        updates = 0
+        for v in corners:
+            z = _sim_corner_height(state, v)
+            if z != vertex_z[v]:
+                level = _sim_colour_level(state, z)
+                if level != _sim_colour_level(state, vertex_z[v]):
+                    mesh.VertexColors.SetColor(v, palette[level])
+                vertex_z[v] = z
+                i, j = divmod(v, row)
+                mesh.Vertices.SetVertex(v, -half + i * cell, -half + j * cell, z)
+                updates += 1
+        display["updates"] = updates
+    mesh.Normals.ComputeNormals()
+    return display
+
+
+def zen_sand_simulation_geometry(state, max_grain_points=3000):
     """
     Rhino geometry of the current simulation state.
 
@@ -1263,82 +1477,42 @@ def zen_sand_simulation_geometry(state, max_grain_points=5000):
         tray   : list of Brep -- floor and walls of the tray
         stones : list of Mesh -- the stone spheres
         sand   : Rhino.Geometry.Mesh -- sand surface, vertex-coloured by height
+                 (a copy of the cached, incrementally updated mesh)
         grains : list of Point3d -- grains in the air (at most max_grain_points)
         funnel : list of PolylineCurve -- funnel routes at the drop height
         report : str -- material report and status
     """
-    from System.Drawing import Color
-
+    display = _sim_display(state)
     count = state["count"]
     cell = state["cell"]
-    half = state["half"]
     voxel_height = state["voxel_height"]
-    top = state["top"]
 
-    # vertices on the cell corners, height = mean of the adjacent columns
-    heights = []
-    for i in range(count + 1):
-        for j in range(count + 1):
-            total = 0
-            n = 0
-            for a in (i - 1, i):
-                for b in (j - 1, j):
-                    if 0 <= a < count and 0 <= b < count:
-                        total += top[a * count + b]
-                        n += 1
-            heights.append(total * voxel_height / n)
-    low = min(heights)
-    high = max(heights)
-    span = high - low if high > low else 1.0
-
-    sand = rg.Mesh()
-    for i in range(count + 1):
-        x = -half + i * cell
-        for j in range(count + 1):
-            z = heights[i * (count + 1) + j]
-            sand.Vertices.Add(x, -half + j * cell, z)
-            t = (z - low) / span
-            sand.VertexColors.Add(Color.FromArgb(*[
-                int(dark + (light - dark) * t)
-                for dark, light in zip(_SIM_SAND_DARK, _SIM_SAND_LIGHT)
-            ]))
-    for i in range(count):
-        for j in range(count):
-            a = i * (count + 1) + j
-            b = (i + 1) * (count + 1) + j
-            sand.Faces.AddFace(a, b, b + 1, a + 1)
-    sand.Normals.ComputeNormals()
-    sand.Compact()
-
-    falling = state["falling"]
-    stride = max(1, len(falling) // max(1, int(max_grain_points)))
-    grains = [rg.Point3d(g[0], g[1], g[2]) for g in falling[::stride]]
-
-    funnel = []
-    for points, closed in state["funnel_paths"]:
-        pts = [rg.Point3d(x, y, state["drop_height"]) for x, y in points]
-        if closed:
-            pts.append(pts[0])
-        funnel.append(rg.PolylineCurve(pts))
-
-    tray = _zen_tray(state["length"])
-    stones = [
-        rg.Mesh.CreateFromSphere(rg.Sphere(rg.Point3d(*center), radius), 32, 16)
-        for center, radius in state["stones"]
-    ]
+    # a sample of the grains in the air: active ones, then sleepers
+    airborne = _sim_airborne(state)
+    stride = max(1, airborne // max(1, int(max_grain_points)))
+    grains = []
+    n = 0
+    for bucket in [state["active"]] + [state["sleeping"][k] for k in sorted(state["sleeping"])]:
+        for grain in bucket:
+            if n % stride == 0:
+                grains.append(rg.Point3d(*_sim_grain_position(state, grain)))
+            n += 1
 
     info = zen_sand_simulation_report(state)
+    slope = ("{:.1f} deg (angle of repose {:.1f} deg)".format(info["max_slope"], state["repose_angle"])
+             if info["max_slope"] is not None else "checked when the sand has settled")
     report = "\n".join([
         "status       : {}".format(info["status"]),
         "pattern      : {}".format(state["pattern"]),
-        "grains       : {} / {} poured, {} in the air".format(
-            info["released"], info["total"], info["falling"]),
+        "grains       : {} / {} poured ({:.0f} %), {} in the air".format(
+            info["released"], info["total"], 100.0 * info["released"] / max(1, info["total"]),
+            info["falling"]),
         "grid         : {0} x {0} cells of {1:.4f}, voxel height {2:.4f}".format(
             count, cell, voxel_height),
         "drop height  : {:.3f}  (fall time {:.2f} s)".format(
             state["drop_height"], math.sqrt(2.0 * state["drop_height"] / _SIM_GRAVITY)),
         "sand volume  : {:.4f} units3".format(info["volume"]),
-        "max slope    : {:.1f} deg (angle of repose {:.1f} deg)".format(
-            info["max_slope"], state["repose_angle"]),
+        "max slope    : {}".format(slope),
     ])
-    return tray, stones, sand, grains, funnel, report
+    return (display["tray"], display["stones"], display["mesh"].Duplicate(), grains,
+            display["funnel"], report)
