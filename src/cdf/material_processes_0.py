@@ -870,6 +870,22 @@ def _flow_velocity(x, y, islands, angle):
     return v.real / speed, v.imag / speed
 
 
+def _flow_speed(x, y, islands, angle):
+    """
+    Speed |v| of the same potential flow, relative to the free stream (= 1
+    far from the islands). Between two streamlines the flow is constant, so
+    the local distance between neighbouring lines is spacing / speed: the
+    lines pinch together where the water speeds up beside an island.
+    """
+    z = complex(x, y)
+    rotation = complex(math.cos(angle), math.sin(angle))
+    dwdz = rotation.conjugate()
+    for (cx, cy), zone in islands:
+        d = z - complex(cx, cy)
+        dwdz -= zone * zone * rotation / (d * d)
+    return abs(dwdz)
+
+
 def _flow_streamline(start, islands, angle, step, half, margin, max_steps):
     """
     Trace one streamline with RK4 from `start` downstream. Returns the parts
@@ -903,7 +919,7 @@ def _flow_streamline(start, islands, angle, step, half, margin, max_steps):
     return runs
 
 
-def zen_flow_program(length=3.0, repose_angle=34.0):
+def zen_flow_program(length=3.0, repose_angle=34.0, angle=None, spacing=None):
     """
     Pour programme for the "flow around stone islands" garden.
 
@@ -911,11 +927,24 @@ def zen_flow_program(length=3.0, repose_angle=34.0):
     (3 + 2 + 2 stones) as streamlines of water flowing past rocks; every
     island is wrapped in concentric rings. Same return format as
     zen_pour_program, so the simulation can pour either.
+
+    angle   : float, optional -- flow direction in degrees from +X
+              (default _ZEN_FLOW_ANGLE)
+    spacing : float, optional -- line spacing as a fraction of the length
+              (default _ZEN_FLOW_SPACING)
+
+    Besides the pour data, the result holds "islands" (centre, zone radius)
+    and "angle" (radians), so other processes (e.g. clay carving) can reuse
+    the same flow field.
     """
     length, repose_angle = _zen_validate(length, repose_angle)
+    flow_angle = _ZEN_FLOW_ANGLE if angle is None else float(angle)
+    spacing_factor = _ZEN_FLOW_SPACING if spacing is None else float(spacing)
+    if not math.isfinite(spacing_factor) or spacing_factor <= 0.0:
+        raise ValueError("spacing must be positive and finite.")
     half = length / 2.0
     slope = math.tan(math.radians(repose_angle))
-    spacing = _ZEN_FLOW_SPACING * length
+    spacing = spacing_factor * length
     ring_spacing = _ZEN_FLOW_RING_SPACING * spacing
     ridge_run = _ZEN_FLOW_RIDGE_RUN * spacing
     area = ridge_run * ridge_run * slope           # triangle at repose
@@ -952,7 +981,7 @@ def zen_flow_program(length=3.0, repose_angle=34.0):
             if math.hypot(ax - bx, ay - by) < za + zb + spacing:
                 raise ValueError("Two stone islands are too close together.")
 
-    angle = math.radians(_ZEN_FLOW_ANGLE)
+    angle = math.radians(flow_angle)
     along = (math.cos(angle), math.sin(angle))
     across = (-math.sin(angle), math.cos(angle))
     reach = 1.5 * half                             # covers the rotated tray
@@ -975,6 +1004,8 @@ def zen_flow_program(length=3.0, repose_angle=34.0):
         "bed": _ZEN_BED_THICKNESS,
         "stones": stones,
         "paths": paths,
+        "islands": islands,
+        "angle": angle,
     }
 
 
