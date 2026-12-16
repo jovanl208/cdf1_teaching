@@ -1,12 +1,9 @@
 """
-Material processes 1 -- a clay relief carved along a flow field (Assignment 4).
+Material processes 1 -- clay relief tools: impacts, loop-tool strokes, carving.
 
-A Zen garden in clay. Ball IMPACTS press the "stones" into the slab, and the
-clay they push away rises as a rim around each crater. Then a loop tool
-CARVES strokes along the streamlines of water flowing around the stones, and
-rings around every island. The layout is the flow field of the poured sand
-garden (zen_flow_program in material_processes_0), so the same garden exists
-as sand (assignment 3) and as clay (assignment 4).
+The generic part of assignment 4. The design itself (what is carved where,
+and why) is in material_processes_1_wave; this module knows how a tool
+meets the clay.
 
 The clay is a VOLUME (signed distances on a voxel grid, see
 material_processes_1_volume):
@@ -14,46 +11,32 @@ material_processes_1_volume):
 * dozens of overlapping cuts never fail, as Brep booleans can;
 * clay that is pushed aside, not removed, is a union (min) on the same grid;
 * every tool is written straight into the grid as an implicit shape (FRep):
-  the ball strikes (capsules), the rims (flattened tori) and the swept
-  loop-tool strokes (a union of thin elliptic slabs, one per TCP plane).
-  Nothing is meshed and ray cast, which is what keeps it fast on a laptop:
-  the 38 operations of the default relief carve in well under a second.
+  a ball strike (capsule), the rim it raises (flattened torus) and the swept
+  loop tool (a union of thin elliptic slabs, one per TCP plane). Nothing is
+  meshed and ray cast, which keeps it fast on a laptop.
 
 Material and process rules built into the geometry:
 
 1. A loop tool REMOVES clay: a stroke is a pure difference.
 2. A ball DISPLACES clay: rim_fraction of the crater volume rises as a rim,
-   the rest is compacted. The rim is added before the crater is cut, so a
-   later strike can squeeze clay into an earlier crater.
+   the rest is compacted. The rim is added before the crater is cut.
 3. The tool is rigid. A stroke changes depth only by how far the tool is
-   pressed in: it enters and leaves gently (taper), and is pressed in less
-   where the streamlines pinch together, so the wall between two grooves
-   never gets thinner than min_wall.
-4. The tool has an orientation: it leans sideways (tilt + roll_gain x the
-   stroke's curvature, banking into bends) and is held at an angle of attack
-   (lead_angle).
+   pressed in (immersion): it enters and leaves gently (taper), and is
+   pressed in less where the neighbouring line is close, so the wall between
+   two grooves never gets thinner than min_wall.
+4. The tool has an orientation, given by its TCP plane (tcp_frame): upright
+   on the clay surface it rides on, leaning sideways (roll) and held at an
+   angle of attack (lead).
 
-One function per Grasshopper component, in the order of the canvas
-(assignments/assignment_04/clay_relief.ghx):
+Contents, in the order of the Grasshopper canvas:
 
-* relief_layout      -- stones and stroke polylines on the slab (Layout)
-  toolpath_curves    -- the strokes as curves at the slab top, with their kind
-  stone_points       -- the stones as points at the slab top
-* impact_strikes     -- one Strike per stone: depth, travel, rim size
-  strike_breps       -- the balls (or swept balls) for display
-  rim_headroom       -- room the grid needs above the slab for the rims
-* relief_grid        -- the slab Brep and the grid around it
-  (brep_to_volume    -- slab -> substrate volume, from the volume module)
-* impact_operations  -- rim (add) + crater (cut) per strike, as implicit volumes
-* tcp_frames         -- TCP planes along a toolpath: roll, lead and depth (Stroke)
-  tool_profiles      -- the tool drawn on every n-th TCP plane, for display
-* stroke_tool        -- swept loop-tool solid of a Stroke, for display
-* stroke_operations  -- strokes -> cut operations (written into the grid
-                        implicitly by stroke_volume when their turn comes)
-* iterative_relief   -- apply the operations, one or more per solution
-* relief_mesh        -- clay -> Rhino mesh, coloured by depth
-
-and impact_summary / stroke_summary / carve_status for the report panels.
+* Strike, strike_breps, rim_headroom, impact_operations -- ball impacts
+* tool_axes, tcp_frame, Stroke, tool_profiles, stroke_tool,
+  stroke_operations                                     -- loop-tool strokes
+* stroke_volume, capsule_volume, rim_volume             -- implicit tools
+* iterative_relief                                      -- the carving, step by step
+* relief_mesh                                           -- clay -> coloured Rhino mesh
+* impact_summary, stroke_summary, carve_status          -- report panels
 
 Units are those of the Rhino model; the defaults assume centimetres.
 """
@@ -65,11 +48,6 @@ import numpy as np
 import Rhino.Geometry as rg
 import scriptcontext as sc
 
-from .material_processes_0 import (
-    _ZEN_FLOW_RING_SPACING,
-    _flow_speed,
-    zen_flow_program,
-)
 from .material_processes_1_volume import (
     BAND_VOXELS,
     Volume,
@@ -78,20 +56,19 @@ from .material_processes_1_volume import (
     _voxel_faces,
     boolean_union_volume,
     brep_to_volume,
-    make_grid,
 )
 
 _RELIEF_TOLERANCE = 0.001
-_RELIEF_EDGE_MARGIN = 0.03      # strokes stop this far from the edge, x panel size
-_RELIEF_RING_GAP = 1.0          # gap where the hand lifts off a ring, x line spacing
-_RELIEF_MAX_ROLL = 60.0         # the hand cannot lean the tool further (degrees)
+_RELIEF_MAX_ROLL = 45.0         # the hand cannot lean the tool further (degrees)
 _RELIEF_RIM_FLATTEN = 0.5       # rim height / rim half width
 _RELIEF_MIN_FLOOR = 1.0 / 3.0   # thinnest floor under a cut, x slab thickness
 _RELIEF_FRAME_DISPLAY = 4       # show every n-th TCP plane
 
-_CLAY_DARK = (112, 78, 52)
-_CLAY_LIGHT = (222, 186, 140)
-
+# Colours of the mesh, dark (deep) -> light (surface and above).
+PALETTES = {
+    "clay": ((112, 78, 52), (222, 186, 140)),
+    "indigo": ((24, 44, 86), (236, 228, 208)),     # Prussian blue on paper, as the print
+}
 
 
 # ---------------------------------------------------------------------------
@@ -112,9 +89,17 @@ def taper_factor(s, length, taper):
     The hand enters and leaves the clay gently: the factor rises from 0 to 1
     over the first `taper` units and falls back to 0 over the last ones.
     """
-    if taper <= 0.0:
-        return 1.0
-    return smoothstep(min(s, length - s) / taper)
+    return taper_in_out(s, length, taper, taper)
+
+
+def taper_in_out(s, length, taper_in, taper_out):
+    """
+    taper_factor with a different length at the start and at the end: a
+    stroke that is flicked out of the clay lifts over a long taper_out.
+    """
+    entry = smoothstep(s / taper_in) if taper_in > 0.0 else 1.0
+    exit_ = smoothstep((length - s) / taper_out) if taper_out > 0.0 else 1.0
+    return entry * exit_
 
 
 def immersion_for_chord(half_width, half_depth, max_half_chord):
@@ -166,12 +151,31 @@ def roll_angle(tilt, roll_gain, kappa, max_roll=_RELIEF_MAX_ROLL):
     return max(-max_roll, min(max_roll, roll))
 
 
-def frame_axes(tangent_x, tangent_y, roll_deg, lead_deg):
-    """
-    Axes of the tool profile plane at a point of a horizontal stroke.
+def _unit(v):
+    length = math.sqrt(sum(c * c for c in v))
+    if length < 1e-12:
+        raise ValueError("Zero-length direction.")
+    return tuple(c / length for c in v)
 
-    Upright tool: x = across the stroke (to the left), y = up, normal = along
-    the stroke. Then two rotations:
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def tool_axes(tangent, surface_normal, roll_deg, lead_deg):
+    """
+    Axes of the loop tool's profile plane at a point of a stroke.
+
+    tangent        : (x, y, z) direction of the stroke
+    surface_normal : (x, y, z) normal of the clay surface the tool rides on
+                     ((0, 0, 1) on a flat slab)
+
+    Upright tool: x = across the stroke (to the left), y = along the surface
+    normal, profile-plane normal = along the stroke. Then two rotations:
 
     roll : about the stroke direction, positive leans the top to the left
     lead : about the across axis, positive leans the top backwards
@@ -179,16 +183,14 @@ def frame_axes(tangent_x, tangent_y, roll_deg, lead_deg):
 
     Returns (xaxis, yaxis, normal) as (x, y, z) tuples, all unit length.
     """
-    length = math.hypot(tangent_x, tangent_y)
-    if length < 1e-12:
-        raise ValueError("The stroke has no direction here.")
-    t = (tangent_x / length, tangent_y / length, 0.0)
-    a = (-t[1], t[0], 0.0)                     # up x tangent: left of the stroke
-    z = (0.0, 0.0, 1.0)
+    n = _unit(surface_normal)
+    along = _dot(tangent, n)
+    t = _unit(tuple(tangent[i] - along * n[i] for i in range(3)))   # in the surface
+    a = _cross(n, t)                                                # left of the stroke
 
     r = math.radians(roll_deg)
-    up = tuple(z[i] * math.cos(r) + a[i] * math.sin(r) for i in range(3))
-    across = tuple(a[i] * math.cos(r) - z[i] * math.sin(r) for i in range(3))
+    up = tuple(n[i] * math.cos(r) + a[i] * math.sin(r) for i in range(3))
+    across = tuple(a[i] * math.cos(r) - n[i] * math.sin(r) for i in range(3))
 
     lead = math.radians(lead_deg)
     yaxis = tuple(up[i] * math.cos(lead) - t[i] * math.sin(lead) for i in range(3))
@@ -196,9 +198,14 @@ def frame_axes(tangent_x, tangent_y, roll_deg, lead_deg):
     return across, yaxis, normal
 
 
-def profile_reach(half_width, half_depth, xaxis, yaxis):
-    """How far an ellipse with these axes reaches below its centre."""
-    return math.hypot(half_width * xaxis[2], half_depth * yaxis[2])
+def profile_reach(half_width, half_depth, xaxis, yaxis, direction=(0.0, 0.0, 1.0)):
+    """How far an ellipse with these axes reaches from its centre against `direction`."""
+    return math.hypot(half_width * _dot(xaxis, direction), half_depth * _dot(yaxis, direction))
+
+
+def tool_lean(yaxis):
+    """Angle of the tool's axis from vertical (degrees): what the hand feels."""
+    return math.degrees(math.acos(max(-1.0, min(1.0, yaxis[2]))))
 
 
 def crater_radius(radius, depth):
@@ -259,159 +266,7 @@ def rim_section(volume, inner_radius, flatten=_RELIEF_RIM_FLATTEN):
 
 
 # ---------------------------------------------------------------------------
-# 2. layout: where the stones and the strokes are
-# ---------------------------------------------------------------------------
-
-
-def _polyline_length(points):
-    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points[:-1], points[1:]))
-
-
-def _trim_to_square(points, limit):
-    """Split a polyline into the runs that stay inside |x|, |y| <= limit."""
-    runs, current = [], []
-    for x, y in points:
-        if abs(x) <= limit and abs(y) <= limit:
-            current.append((x, y))
-        elif current:
-            runs.append(current)
-            current = []
-    if current:
-        runs.append(current)
-    return runs
-
-
-def _open_ring(points, flow_angle, gap):
-    """
-    A closed ring as an open stroke that starts and ends at a gap on the
-    island's downstream side, where the hand lifts off. Runs anticlockwise.
-    """
-    cx = sum(p[0] for p in points) / len(points)
-    cy = sum(p[1] for p in points) / len(points)
-    radius = sum(math.hypot(x - cx, y - cy) for x, y in points) / len(points)
-    half_gap = min(math.pi / 2.0, 0.5 * gap / max(radius, 1e-9))
-    two_pi = 2.0 * math.pi
-    keyed = []
-    for x, y in points:
-        rel = (math.atan2(y - cy, x - cx) - flow_angle) % two_pi
-        if half_gap <= rel <= two_pi - half_gap:
-            keyed.append((rel, (x, y)))
-    keyed.sort()
-    return [p for _, p in keyed], (cx, cy)
-
-
-
-class Layout(object):
-    """
-    Stones and strokes of the relief, and the flow field they come from.
-
-    impacts : list of (x, y, ball radius) -- the stones, in strike order
-    strokes : list of (kind, [(x, y), ...]) -- kind "ring" or "line", in
-              carving order: rings (island by island, inside out), then the
-              flow lines across the slab
-    islands, angle, scale, line_spacing, ring_spacing -- the flow field, so
-              the distance to the neighbouring stroke can be found anywhere
-    """
-
-    def __init__(self, impacts, strokes, islands, angle, scale, line_spacing, ring_spacing):
-        self.impacts = impacts
-        self.strokes = strokes
-        self.islands = islands
-        self.angle = angle
-        self.scale = scale
-        self.line_spacing = line_spacing
-        self.ring_spacing = ring_spacing
-
-    def __repr__(self):
-        rings = sum(1 for kind, _ in self.strokes if kind == "ring")
-        return "Layout | {} stones | {} rings | {} flow lines | flow {:.0f} deg".format(
-            len(self.impacts), rings, len(self.strokes) - rings, math.degrees(self.angle))
-
-
-def relief_layout(panel_size=30.0, line_spacing=1.5, flow_angle=12.0):
-    """
-    Stones and strokes of the Zen flow relief, on a square slab centred at
-    the origin.
-
-    panel_size   : float -- side of the square slab
-    line_spacing : float -- distance between the flow lines far from the stones
-    flow_angle   : float -- direction the water flows (degrees from +X)
-
-    Returns a Layout.
-    """
-    panel_size = float(panel_size)
-    line_spacing = float(line_spacing)
-    if panel_size <= 0.0 or line_spacing <= 0.0:
-        raise ValueError("panel_size and line_spacing must be positive.")
-
-    # The sand garden layout at length 1, scaled to the slab.
-    try:
-        program = zen_flow_program(length=1.0, angle=flow_angle,
-                                   spacing=line_spacing / panel_size)
-    except ValueError as error:
-        raise ValueError(
-            "{} The rings around the stones take more room with wider spacing: "
-            "keep line_spacing below about 0.05 x panel_size ({:.2f}).".format(
-                error, 0.052 * panel_size))
-    s = panel_size
-    angle = program["angle"]
-    limit = 0.5 * s - _RELIEF_EDGE_MARGIN * s
-
-    impacts = [(sx * s, sy * s, radius * s) for (sx, sy, _), radius in program["stones"]]
-
-    strokes = []
-    for path in program["paths"]:
-        points = [(x * s, y * s) for x, y in path["points"]]
-        if path["closed"]:
-            ring, _ = _open_ring(points, angle, _RELIEF_RING_GAP * line_spacing)
-            runs = [ring]
-            kind = "ring"
-        else:
-            runs = _trim_to_square(points, limit)
-            kind = "line"
-        for run in runs:
-            if len(run) >= 3 and _polyline_length(run) >= 2.0 * line_spacing:
-                strokes.append((kind, run))
-
-    return Layout(impacts, strokes, program["islands"], angle, s, line_spacing,
-                  _ZEN_FLOW_RING_SPACING * line_spacing)
-
-
-def local_spacing(layout, kind, x, y):
-    """
-    Distance to the neighbouring stroke at (x, y). Rings are evenly spaced.
-    Flow lines carry the same flow, so they are spacing / speed apart.
-    """
-    if kind == "ring":
-        return layout.ring_spacing
-    s = layout.scale
-    speed = _flow_speed(x / s, y / s, layout.islands, layout.angle)
-    return layout.line_spacing / max(speed, 1e-6)
-
-
-def toolpath_curves(layout, top):
-    """
-    The strokes of a Layout as curves on the slab top.
-
-    Returns (curves, kinds): Rhino.Geometry.Curve list and "ring" / "line".
-    """
-    curves, kinds = [], []
-    for kind, run in layout.strokes:
-        points = [rg.Point3d(x, y, top) for x, y in run]
-        curve = rg.Curve.CreateInterpolatedCurve(points, 3)
-        if curve is not None:
-            curves.append(curve)
-            kinds.append(kind)
-    return curves, kinds
-
-
-def stone_points(layout, top):
-    """The stones of a Layout as points on the slab top."""
-    return [rg.Point3d(x, y, top) for x, y, _ in layout.impacts]
-
-
-# ---------------------------------------------------------------------------
-# 3. impacts: balls pressed into the clay, and the rims they raise
+# 2. impacts: balls pressed into the clay, and the rims they raise
 # ---------------------------------------------------------------------------
 
 
@@ -434,48 +289,6 @@ class Strike(object):
             self.radius, self.depth, self.rim, self.displaced)
 
 
-def impact_strikes(layout, top, impact_depth=0.6, impact_angle=0.0, rim_fraction=0.6):
-    """
-    One Strike per stone of the layout.
-
-    layout       : Layout
-    top          : float -- z of the slab top
-    impact_depth : float -- how deep a ball sinks, as a fraction of its radius
-    impact_angle : float -- angle of the strike from vertical (degrees); an
-                   inclined ball arrives with the flow and ploughs a groove
-    rim_fraction : float -- part of the displaced clay raised as a rim (0..1);
-                   the rest is compacted
-
-    Returns a list of Strike.
-    """
-    if not 0.0 <= impact_depth <= 1.0:
-        raise ValueError("impact_depth is a fraction of the ball radius (0..1).")
-    if not 0.0 <= impact_angle < 80.0:
-        raise ValueError("impact_angle must be between 0 and 80 degrees.")
-    if not 0.0 <= rim_fraction <= 1.0:
-        raise ValueError("rim_fraction must be between 0 and 1.")
-
-    strike = math.radians(impact_angle)
-    dx, dy = math.cos(layout.angle), math.sin(layout.angle)
-    strikes = []
-    for x, y, radius in layout.impacts:
-        depth = impact_depth * radius
-        travel = depth * math.tan(strike)
-        displaced = impact_displaced_volume(radius, depth, impact_angle)
-        rim = rim_fraction * displaced
-        rim_major, rim_minor = rim_section(rim, crater_radius(radius, depth))
-        strikes.append(Strike(
-            radius=radius, depth=depth, top=top,
-            start=(x - dx * travel, y - dy * travel, top + radius),
-            end=(x, y, top + radius - depth),
-            displaced=displaced, rim=rim,
-            # The rim surrounds the whole groove: centre it halfway along the travel.
-            rim_centre=(x - 0.5 * dx * travel, y - 0.5 * dy * travel),
-            rim_major=rim_major + 0.5 * travel, rim_minor=rim_minor,
-        ))
-    return strikes
-
-
 def strike_breps(strikes):
     """The balls for display: a sphere at rest, or the swept ball if inclined."""
     breps = []
@@ -491,28 +304,6 @@ def strike_breps(strikes):
 def rim_headroom(strikes):
     """Height of the tallest rim above the slab top."""
     return max([_RELIEF_RIM_FLATTEN * s.rim_minor for s in strikes] + [0.0])
-
-
-def relief_grid(panel_size=30.0, thickness=3.0, voxel_size=0.2, headroom=0.0):
-    """
-    The clay slab and the grid every volume of the relief shares.
-
-    panel_size : float -- side of the square slab, centred at the origin
-    thickness  : float -- slab thickness; its top is at z = thickness
-    voxel_size : float -- edge of one voxel
-    headroom   : float -- room above the slab for raised clay (rim_headroom)
-
-    Returns (grid, slab): a Grid and a closed Rhino.Geometry.Brep.
-    """
-    if thickness <= 0.0 or voxel_size <= 0.0:
-        raise ValueError("thickness and voxel_size must be positive.")
-    half = 0.5 * panel_size
-    top = float(thickness)
-    bounds = rg.BoundingBox(-half, -half, 0.0, half, half, top + headroom + voxel_size)
-    grid = make_grid(bounds, voxel_size)
-    slab = rg.Box(rg.Plane.WorldXY, rg.Interval(-half, half), rg.Interval(-half, half),
-                  rg.Interval(0.0, top)).ToBrep()
-    return grid, slab
 
 
 class Operation(object):
@@ -557,7 +348,7 @@ def impact_operations(strikes, grid):
 
 
 # ---------------------------------------------------------------------------
-# 4. strokes: TCP planes along a toolpath, the swept tool, cut operations
+# 3. strokes: TCP planes along a toolpath, the swept tool, cut operations
 # ---------------------------------------------------------------------------
 
 
@@ -565,16 +356,17 @@ class Stroke(object):
     """
     A toolpath with the tool placed along it.
 
-    kind   : "ring" or "line"
-    curve  : Rhino.Geometry.Curve -- the toolpath at the slab top
-    frames : list of dicts, one per TCP plane:
+    kind   : what the stroke draws, e.g. "outline", "band", "claw"
+    curve  : Rhino.Geometry.Curve -- the toolpath on the clay surface
+    frames : list of dicts, one per TCP plane (see tcp_frame):
         origin, xaxis, yaxis, normal : the profile plane as (x, y, z) tuples;
                     origin is the centre of the ellipse, x across, y "up"
                     along the tool, normal along the stroke
         plane     : the same plane as a Rhino.Geometry.Plane (for display)
         immersion : depth the tool cuts there
-        roll      : lean of the tool there (degrees)
-        wall      : estimated wall left to the neighbouring stroke
+        roll      : sideways lean against the surface normal (degrees)
+        lean      : angle of the tool from vertical (degrees)
+        wall      : estimated wall left to the neighbouring line, or None
     half_width, half_depth : the elliptic loop profile
     """
 
@@ -591,66 +383,34 @@ class Stroke(object):
             self.kind, len(self.frames), deepest)
 
 
-def tcp_frames(
-    curve,
-    kind,
-    layout,
-    top,
-    half_width=0.5,
-    half_depth=0.4,
-    taper=1.5,
-    tilt=0.0,
-    roll_gain=60.0,
-    lead_angle=20.0,
-    min_wall=0.3,
-    step=None,
-):
+def tcp_frame(point, tangent, surface_normal, half_width, half_depth, immersion,
+              roll=0.0, lead=0.0, wall=None):
     """
-    Place the loop tool along a toolpath: one TCP plane every `step`.
+    Place the loop tool at one point of a stroke: its TCP plane.
 
-    curve      : Rhino.Geometry.Curve -- horizontal toolpath at the slab top
-    kind       : "ring" or "line" (how far the neighbouring stroke is)
-    layout     : Layout -- the flow field
-    top        : float -- z of the slab top
+    point          : (x, y, z) point of the clay surface the stroke passes
+    tangent        : (x, y, z) direction of the stroke there
+    surface_normal : (x, y, z) normal of the clay surface there
     half_width, half_depth : the elliptic loop profile
-    taper      : length over which the tool enters and leaves the clay
-    tilt       : constant sideways lean (degrees, + = top to the left)
-    roll_gain  : extra lean per unit curvature (degrees x length)
-    lead_angle : angle of attack (degrees, + = top leaning back)
-    min_wall   : thinnest wall to leave to the neighbouring stroke
-    step       : distance between planes (default half the tool width)
+    immersion      : how deep the tool cuts, measured along the surface normal
+    roll, lead     : lean of the tool (degrees, see tool_axes)
+    wall           : wall left to the neighbouring line (for the report), or None
 
-    Returns a Stroke.
+    The centre of the ellipse is lifted along the surface normal so that its
+    lowest point (seen from the surface) is exactly `immersion` deep, also
+    when the tool leans.
+
+    Returns a dict: origin, xaxis, yaxis, normal (tuples), plane
+    (Rhino.Geometry.Plane, for display), immersion, roll, lean, wall.
     """
-    if half_width <= 0.0 or half_depth <= 0.0:
-        raise ValueError("The tool half width and half depth must be positive.")
-    w, d = float(half_width), float(half_depth)
-    step = step or 0.5 * w
-    length = curve.GetLength()
-    count = max(2, int(math.ceil(length / step)))
-    frames = []
-    # DivideByCount splits the curve into equal lengths: plane i is at i / count.
-    for i, t in enumerate(curve.DivideByCount(count, True)):
-        point = curve.PointAt(t)
-        tangent = curve.TangentAt(t)
-        bend = curve.CurvatureAt(t)
-        kappa = signed_curvature((tangent.X, tangent.Y, tangent.Z), (bend.X, bend.Y, bend.Z))
-        roll = roll_angle(tilt, roll_gain, kappa)
-        xaxis, yaxis, normal = frame_axes(tangent.X, tangent.Y, roll, lead_angle)
-
-        # Pressed in as far as the wall to the next stroke allows, then tapered.
-        spacing = local_spacing(layout, kind, point.X, point.Y)
-        deepest = immersion_for_chord(w, d, 0.5 * (spacing - min_wall))
-        immersion = deepest * taper_factor(length * i / count, length, taper)
-
-        # Lift the centre so the lowest point of the leaning ellipse cuts `immersion`.
-        reach = profile_reach(w, d, xaxis, yaxis)
-        origin = (point.X, point.Y, top + reach - immersion)
-        plane = rg.Plane(rg.Point3d(*origin), rg.Vector3d(*xaxis), rg.Vector3d(*yaxis))
-        wall = spacing - 2.0 * groove_half_width(w, d, immersion)
-        frames.append({"origin": origin, "xaxis": xaxis, "yaxis": yaxis, "normal": normal,
-                       "plane": plane, "immersion": immersion, "roll": roll, "wall": wall})
-    return Stroke(kind, curve, frames, w, d)
+    xaxis, yaxis, normal = tool_axes(tangent, surface_normal, roll, lead)
+    n = _unit(surface_normal)
+    lift = profile_reach(half_width, half_depth, xaxis, yaxis, n) - immersion
+    origin = tuple(point[i] + lift * n[i] for i in range(3))
+    plane = rg.Plane(rg.Point3d(*origin), rg.Vector3d(*xaxis), rg.Vector3d(*yaxis))
+    return {"origin": origin, "xaxis": xaxis, "yaxis": yaxis, "normal": normal,
+            "plane": plane, "immersion": immersion, "roll": roll,
+            "lean": tool_lean(yaxis), "wall": wall}
 
 
 def tool_profiles(strokes, every=_RELIEF_FRAME_DISPLAY):
@@ -704,7 +464,7 @@ def stroke_operations(strokes):
 
 
 # ---------------------------------------------------------------------------
-# 5. implicit shapes (FReps): swept stroke, ball, rim
+# 4. implicit shapes (FReps): swept stroke, ball, rim
 # ---------------------------------------------------------------------------
 
 
@@ -713,9 +473,11 @@ def stroke_volume(grid, stroke, overlap=1.2):
     The swept loop tool of a Stroke, written straight into the grid (an FRep).
 
     The sweep is the union of thin elliptic slabs, one per TCP plane: the
-    ellipse (half width w along x, half depth d along y) extruded `overlap`
-    half-spacings both ways along the plane normal, so neighbouring slabs
-    overlap, also on the outside of a bend. Each slab only touches the few
+    ellipse (half width w along x, half depth d along y) moved `overlap`
+    half-spacings both ways in the direction the tool travels, so
+    neighbouring slabs overlap, also on the outside of a bend. Moving it
+    along the path, not along the plane normal, keeps the floor of the groove
+    smooth when the tool is held at a lead angle (the plane is tilted). Each slab only touches the few
     voxels around its plane, so a whole stroke takes milliseconds, where
     meshing the loft and ray casting it takes about a second.
 
@@ -730,6 +492,12 @@ def stroke_volume(grid, stroke, overlap=1.2):
     xaxes = np.array([f["xaxis"] for f in frames], dtype=float)
     yaxes = np.array([f["yaxis"] for f in frames], dtype=float)
     normals = np.array([f["normal"] for f in frames], dtype=float)
+    # The direction the tool moves: along the path of the profile centres.
+    if len(origins) > 1:
+        sweeps = np.gradient(origins, axis=0)
+        sweeps /= np.maximum(np.linalg.norm(sweeps, axis=1, keepdims=True), 1e-12)
+    else:
+        sweeps = normals.copy()
 
     # Half thickness of each slab: `overlap` x half the distance to its neighbours.
     gaps = np.linalg.norm(np.diff(origins, axis=0), axis=1)
@@ -746,7 +514,7 @@ def stroke_volume(grid, stroke, overlap=1.2):
     small = min(w, d)
 
     last = len(origins) - 1
-    for i, (o, xa, ya, na, h) in enumerate(zip(origins, xaxes, yaxes, normals, half)):
+    for i, (o, xa, ya, na, sw, h) in enumerate(zip(origins, xaxes, yaxes, normals, sweeps, half)):
         r = max(w, d) + h
         sub = grid.index_range(o - r, o + r, BAND_VOXELS + 1)
         if sub is None:
@@ -758,9 +526,14 @@ def stroke_volume(grid, stroke, overlap=1.2):
         x = grid.centres(0, lo[0], hi[0])[:, None, None] - o[0]
         y = grid.centres(1, lo[1], hi[1])[None, :, None] - o[1]
         z = grid.centres(2, lo[2], hi[2])[None, None, :] - o[2]
-        u = x * xa[0] + y * xa[1] + z * xa[2]
-        v = x * ya[0] + y * ya[1] + z * ya[2]
-        t = x * na[0] + y * na[1] + z * na[2]
+        # Sheared slab: the ellipse moved along the sweep direction (not along
+        # the plane normal, which tilts with the lead angle and would leave a
+        # sawtooth floor). t = how far along the sweep a point is from the
+        # plane; (u, v) = where it lies in the profile once moved back.
+        c = max(float(np.dot(sw, na)), 0.2)
+        t = (x * na[0] + y * na[1] + z * na[2]) / c
+        u = x * xa[0] + y * xa[1] + z * xa[2] - t * float(np.dot(sw, xa))
+        v = x * ya[0] + y * ya[1] + z * ya[2] - t * float(np.dot(sw, ya))
 
         f = np.sqrt((u / w) ** 2 + (v / d) ** 2)
         g = np.sqrt((u / (w * w)) ** 2 + (v / (d * d)) ** 2)
@@ -768,11 +541,11 @@ def stroke_volume(grid, stroke, overlap=1.2):
             ellipse = np.where(g > 1e-12, (f - 1.0) * f / g, -small)
         # The first and last slab stop at their plane: the stroke ends there.
         if i == 0:
-            along = np.maximum(-t, t - h)
+            along = np.maximum(-t, t - h) * c
         elif i == last:
-            along = np.maximum(t, -t - h)
+            along = np.maximum(t, -t - h) * c
         else:
-            along = np.abs(t) - h
+            along = (np.abs(t) - h) * c
         slab = np.maximum(ellipse, along)
 
         view = values[tuple(slice(a - s0, b - s0) for a, b, s0 in zip(lo, hi, start))]
@@ -860,7 +633,7 @@ def _capsule_brep(a, b, radius, tolerance=_RELIEF_TOLERANCE):
 
 
 # ---------------------------------------------------------------------------
-# 6. carving, one operation per Grasshopper solution
+# 5. carving, one operation per Grasshopper solution
 # ---------------------------------------------------------------------------
 
 
@@ -949,7 +722,7 @@ def iterative_relief(
 
 
 # ---------------------------------------------------------------------------
-# 7. display and reports
+# 6. display and reports
 # ---------------------------------------------------------------------------
 
 
@@ -957,8 +730,19 @@ _SHADES = 64                    # colour levels of the clay mesh
 
 
 def clay_shade(z, top, span):
-    """0 (dark) at `span` below the top, 0.8 at the top, 1 on the highest rims."""
-    return np.clip((np.asarray(z, dtype=float) - (top - span)) / (1.25 * span), 0.0, 1.0)
+    """
+    0 (dark) at `span` below the surface, 0.8 on the surface, 1 on the
+    highest rims. top is the surface height: one number for a flat slab, or
+    an array (one per point) for a curved substrate.
+    """
+    return np.clip((np.asarray(z, dtype=float) - (np.asarray(top) - span)) / (1.25 * span), 0.0, 1.0)
+
+
+def _surface_height(top, points):
+    """top as a number, or as a function (x, y) -> height of the uncarved surface."""
+    if callable(top):
+        return top(points[:, 0], points[:, 1])
+    return float(top)
 
 
 def _crop_to_relief(volume):
@@ -1004,14 +788,17 @@ def _rhino_mesh_coloured(points, faces, shade, palette):
     return mesh
 
 
-def relief_mesh(volume, top, span=0.8, mode="smooth", coarse=False):
+def relief_mesh(volume, top, span=0.8, mode="smooth", coarse=False, palette="clay"):
     """
-    Clay volume -> Rhino mesh, coloured like clay under a low light: darker
-    the deeper a point lies below the slab top, lighter on the rims.
+    Clay volume -> Rhino mesh, coloured by depth: darker the deeper a point
+    lies below the uncarved surface, lighter on the rims. On a curved
+    substrate the carved lines are dark wherever they are, not the valleys.
 
     volume : Volume
-    top    : float -- z of the slab top
-    span   : float -- depth below the top that is coloured darkest
+    top    : float -- z of a flat slab top, or a function (x, y) -> z of the
+             uncarved surface (e.g. Swell.height)
+    span   : float -- depth below the surface that is coloured darkest
+    palette: "clay" (terracotta) or "indigo" (Prussian blue on paper)
     mode   : "smooth" (marching cubes, needs scikit-image) or "voxels".
              Falls back to "voxels" if scikit-image is missing.
     coarse : bool -- marching cubes on every second voxel: about a quarter
@@ -1058,9 +845,11 @@ def relief_mesh(volume, top, span=0.8, mode="smooth", coarse=False):
         points = grid.origin + (points + start) * s
 
     span = max(float(span), 1e-6)
-    palette = [sd.Color.FromArgb(*(int(round(d + (l - d) * f)) for d, l in zip(_CLAY_DARK, _CLAY_LIGHT)))
+    dark, light = PALETTES.get(palette, PALETTES["clay"])
+    colours = [sd.Color.FromArgb(*(int(round(d + (l - d) * f)) for d, l in zip(dark, light)))
                for f in np.linspace(0.0, 1.0, _SHADES)]
-    mesh = _rhino_mesh_coloured(points, faces, clay_shade(points[:, 2], top, span), palette)
+    shade = clay_shade(points[:, 2], _surface_height(top, points), span)
+    mesh = _rhino_mesh_coloured(points, faces, shade, colours)
 
     # The solid slab under the relief: one box, as dark as the deepest clay.
     if k0 > 0:
@@ -1075,20 +864,24 @@ def relief_mesh(volume, top, span=0.8, mode="smooth", coarse=False):
         if high[2] > low[2]:
             base = rg.Mesh.CreateFromBox(rg.BoundingBox(low[0], low[1], low[2],
                                                         high[0], high[1], high[2]), 1, 1, 1)
-            base.VertexColors.CreateMonotoneMesh(palette[0])
+            base.VertexColors.CreateMonotoneMesh(colours[0])
             mesh.Append(base)
     return mesh
 
 
 def impact_summary(strikes, thickness):
-    """Report of the strikes: displaced and raised clay, deepest crater."""
+    """
+    Report of the strikes: displaced and raised clay, deepest crater.
+    thickness: clay under the surface where the balls land.
+    """
     if not strikes:
         return "no impacts"
     displaced = sum(s.displaced for s in strikes)
     rim = sum(s.rim for s in strikes)
     deepest = max(s.depth for s in strikes)
     lines = [
-        "impacts      : {}".format(len(strikes)),
+        "impacts      : {}  (ball radius {:.2f} .. {:.2f})".format(
+            len(strikes), min(s.radius for s in strikes), max(s.radius for s in strikes)),
         "displaced    : {:.2f} units3, {:.2f} raised as rims ({:.0f} %), rest compacted".format(
             displaced, rim, 100.0 * rim / displaced if displaced else 0.0),
         "tallest rim  : {:.2f}".format(rim_headroom(strikes)),
@@ -1100,24 +893,32 @@ def impact_summary(strikes, thickness):
     return "\n".join(lines)
 
 
-def stroke_summary(strokes, thickness, min_wall, voxel_size=None):
-    """Report of the strokes: depth, narrowest wall, range of tool lean."""
+def stroke_summary(strokes, min_wall, voxel_size=None):
+    """Report of the strokes: count per kind, depth, narrowest wall, tool orientation."""
     if not strokes:
         return "no strokes"
     frames = [f for s in strokes for f in s.frames]
     deepest = max(f["immersion"] for f in frames)
-    cutting = [f["wall"] for f in frames if f["immersion"] > 0.05 * deepest]
+    cutting = [f["wall"] for f in frames
+               if f["wall"] is not None and f["immersion"] > 0.05 * deepest]
     wall = min(cutting) if cutting else None
-    rolls = [f["roll"] for f in frames]
-    rings = sum(1 for s in strokes if s.kind == "ring")
+    # Orientation where the tool is in the clay (not in the air at the ends).
+    in_clay = [f for f in frames if f["immersion"] > 0.05 * deepest] or frames
+    rolls = [f["roll"] for f in in_clay]
+    leans = [f["lean"] for f in in_clay]
+    kinds = []
+    for s in strokes:
+        if s.kind not in kinds:
+            kinds.append(s.kind)
+    counts = ", ".join("{} {}".format(sum(1 for s in strokes if s.kind == k), k) for k in kinds)
     lines = [
-        "strokes      : {} rings, {} flow lines, {} TCP planes".format(
-            rings, len(strokes) - rings, len(frames)),
-        "deepest      : {:.2f}  -> floor {:.2f} of {:.2f}".format(
-            deepest, thickness - deepest, thickness),
+        "strokes      : {}  ({} TCP planes)".format(counts, len(frames)),
+        "deepest      : {:.2f}".format(deepest),
         "narrowest wall: {}  (min_wall {:.2f})".format(
             "{:.2f}".format(wall) if wall is not None else "-", min_wall),
-        "tool roll    : {:.0f} .. {:.0f} deg".format(min(rolls), max(rolls)),
+        "tool roll    : {:.0f} .. {:.0f} deg against the surface normal (in the clay)".format(min(rolls), max(rolls)),
+        "tool lean    : {:.0f} .. {:.0f} deg from vertical (surface + roll + lead)".format(
+            min(leans), max(leans)),
     ]
     if wall is not None and wall < min_wall - 1e-6:
         lines.append("WARNING: a wall is thinner than min_wall.")
