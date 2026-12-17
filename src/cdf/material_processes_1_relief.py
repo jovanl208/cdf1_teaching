@@ -381,7 +381,10 @@ def local_spacing(layout, kind, x, y):
     """
     Distance to the neighbouring stroke at (x, y). Rings are evenly spaced.
     Flow lines carry the same flow, so they are spacing / speed apart.
+    A layout that measures its own neighbours (IsarLayout) answers itself.
     """
+    if hasattr(layout, "spacing"):
+        return layout.spacing(kind, x, y)
     if kind == "ring":
         return layout.ring_spacing
     s = layout.scale
