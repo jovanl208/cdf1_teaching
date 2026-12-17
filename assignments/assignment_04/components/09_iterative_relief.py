@@ -1,21 +1,20 @@
 # r: numpy, manifold3d==3.5.5, scikit-image==0.24.0
-"""Carve: strokes first (outline, bands, claws, snowline), then the spray impacts, one operation per Timer tick (Run) or in time slices (Instant).
+"""Carve: impacts first, then strokes, one operation per Timer tick (Run) or in time slices (Instant).
 
 Starts again by itself when the substrate or the operations change.
 
-Inputs:  substrate (item), stroke_ops (list), impact_ops (list),
+Inputs:  substrate (item), impact_ops (list), stroke_ops (list),
          run, reset, instant, show_step (bool, item)
 Outputs: clay (Volume: the clay as it is whenever the carving is paused or finished,
                and after every operation with show_step),
          carving (bool: operations are being applied right now), count,
-         next_tool (toolpath or ball applied next), status
+         next_tool (ball or toolpath applied next), status
 """
 from cdf.material_processes_1_relief import carve_status, iterative_relief
 
 _INSTANT_SLICE = 0.4        # seconds of carving per solution in Instant mode
 
-# Carving order: the lines, then the spray (impacts last, so no stroke wipes out a rim).
-operations = list(stroke_ops or []) + list(impact_ops or [])
+operations = list(impact_ops or []) + list(stroke_ops or [])
 going = bool(run or instant) and not reset
 # While paused, show the clay as it is (the uncarved slab before the first run).
 # While carving, only with show_step: meshing every Timer tick is slow.
