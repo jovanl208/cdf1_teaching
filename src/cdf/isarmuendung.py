@@ -1,51 +1,66 @@
 """
-Isarmuendung -- the mouth of the Isar as a clay relief layout (Assignment 4).
+Isarmuendung -- the mouth of the Isar as a clay relief (Assignment 4).
 
-Between Plattling and Deggendorf the Isar reaches the Danube through floodplain
-forest: fairly straight upstream, meandering harder towards the mouth where the
-Danube backs it up, splitting into side arms around islands, leaving cut-off
-loops (Altwasser) behind and gravel banks wherever the water slows down.
+The tray is a block cut out of the valley where the Isar reaches the Danube,
+between Plattling and Deggendorf, like a block diagram in a geography book:
+the top is the map, and the rivers run out through the faces of the block, so
+every side is a cut through a river, its banks and the floodplain under it.
 
-The layout is drawn in eight steps. Each step is one rule taken from how the
-river works; nothing is random, so the same parameters give the same relief.
+The map is drawn in seven steps. Each is one rule taken from how the river
+works; nothing is random, so the same parameters give the same relief.
 
-1. Danube     Three parallel grooves along the north edge, in a gentle arc
-              turning to the south-east, as the Danube does past Deggendorf.
-2. Mouth      A point on the Danube, 80 % of the way along. The Isar arrives
-              at 45 degrees, pointing downstream, as tributaries do.
-3. Isar       Traced upstream from the mouth as a sine-generated curve
-              (Langbein & Leopold 1966): heading = omega * sin(2 pi s / wavelength).
-              Its sharpest bend has radius wavelength / (2 pi omega), so the
-              tool's bend limit fixes the largest omega. omega is largest at
-              the mouth (the Danube backs the Isar up and it meanders) and
-              falls to 0.15 rad upstream (the straighter braided reach).
-4. Side arms  One on each bank of the braided reach: a half sine wave leaving
-              the Isar and rejoining it, around an island.
-5. Altwasser  The same sine-generated curve at cut-off (omega 2.2 rad): one
-              loop whose neck has nearly closed. Each goes on the outside of
-              the sharpest bend of the Isar where it fits, which is where a real
-              meander gets cut off.
-6. Stones     The largest in the angle between Isar and Danube at the mouth,
-              one on each island, one on the inside of each of the two sharpest
-              bends (point bars, where gravel settles).
-7. Floodplain A flood spreads from every groove and stone at the same pace;
-              its level every 1.5 cm is a high-water line (the contours of the
-              distance to the water). A line is cut where it would break a
-              rule, so where two floods meet it leaves a seam.
-8. Gravel     Largest empty circle first: a pebble goes where most room is
-              left, as large as that room allows, until no room is left. So
-              gravel fills the seams and the strips too narrow for a line.
+1. Danube     The widest channel, across the north of the block from the west
+              face to the east face, in one broad bend as it swings south-east
+              past Deggendorf.
+2. Mouth      A point in the Danube's bed, 80 % of the way along. The Isar
+              arrives at an acute angle, pointing downstream, as tributaries do.
+3. Isar       Traced upstream from the mouth until it leaves the block, as a
+              sine-generated curve (Langbein & Leopold 1966):
+              heading = omega * sin(2 pi s / wavelength). Its sharpest bend has
+              radius wavelength / (2 pi omega), so the tool's bend limit (on the
+              inner bank) fixes the largest omega. omega is largest at the mouth
+              (the Danube backs the Isar up and it meanders) and falls upstream
+              (the straighter braided reach).
+4. Side arm   In the braided reach, on the bank away from the Danube: a narrower
+              channel that leaves the Isar and runs back into it around an
+              island. The island is a teardrop, widest near its head
+              (island_head) with a long tail downstream, as river islands are.
+5. Stones     The largest in the angle between Isar and Danube at the mouth,
+              one on the island.
+6. Floodplain A flood spreads from every groove and stone at the same pace; its
+              level every flood_pitch is a high-water line. Field stones go where
+              it arrives last, while a ring and a line still fit. A line is cut
+              where it would break a rule, so where two floods meet it leaves a seam.
+7. Gravel     Point bars on the inside of the sharpest Isar bends and of the side
+              arm, from the apex downstream to the next inflection. The coarsest
+              pebbles settle first, so they shrink downstream.
 
-Grooves never merge: the Isar and its arms stop one clay wall short of the
-groove they join, and the stroke taper fades them in. Then every hard
-constraint is checked (clay wall between grooves, bend radius, stones clear of
-grooves, slab margin). If one fails, the feature at fault is eased (an
-Altwasser dropped, an arm narrowed, the Isar's meander calmed) and the layout
-drawn again.
+The section. A river is a valley, not a scratch: every river is cut in layers.
+A layer is a few passes of the loop tool side by side, closer than the tool is
+wide, so they merge into one bed; each layer below is two passes narrower and
+layer_step deeper. Depth follows the water: the Danube (7 passes, 4 layers),
+the Isar (5, 3) and the side arm (3, 2); high-water lines are only engraved
+(flood_pressure).
+In a bend the deepest water runs along the outside: each layer shifts towards
+the outer bank, by a full pitch at the tightest bend the tool allows and less
+in gentler ones, so the outside is a steep cut bank and the inside a gentle
+point bar. The rivers run run_out past the block, so the tool's taper happens
+off the clay and every face shows the full section.
 
-Python + numpy (scipy and scikit-image for steps 7 and 8), no Rhino: used by
-01_relief_layout in Grasshopper, and run from the command line to write the
-files for Rhino (needs matplotlib and rhino3dm):
+Channels join as water does: the Isar runs into the Danube's bed and the side
+arm leaves the Isar and runs back into it. Where a channel runs into the one it
+joins, the two are one groove; everywhere else a clay wall of min_wall is kept
+between groove edges. Then every hard constraint is checked (clay wall, bend
+radius, stones clear of grooves, slab margin). If one fails, the feature at
+fault is eased (the arm narrowed, the Isar's meander calmed) and the layout drawn again.
+
+Colour (IsarLayout.colours, used by 10). The top is a map: water blue by depth,
+the island green, stones and gravel grey, high-water lines dark. The sides are
+a section: strata by depth.
+
+Python + numpy (scipy and scikit-image for steps 6 and 7 and the colours), no
+Rhino: used by 01 and 10 in Grasshopper, and run from the command line to write
+the files for Rhino (needs matplotlib and rhino3dm):
 
     python src/cdf/isarmuendung.py
 
@@ -60,48 +75,41 @@ import numpy as np
 
 CONFIG = {
     "panel_size": 30.0,         # side of the square slab, centred at the origin
-    "edge_margin": 0.03,        # strokes stay this far inside, x panel (_RELIEF_EDGE_MARGIN)
+    "edge_margin": 0.03,        # what stays inside the slab keeps this far in, x panel
+    "run_out": 2.0,             # rivers continue this far past the slab (> 06 taper)
     "half_width": 0.5,          # loop tool half width (06: tool_half_width)
     "min_wall": 0.3,            # thinnest clay wall between grooves (06: min_wall)
-    "min_bend_radius": 2.67,    # tightest bend: the smallest ring of the Zen relief
-    "danube_heading": [-5.0, -15.0],  # its arc, from the west edge to the east (degrees)
-    "danube_entry": 0.78,       # where it enters the west edge, x half the panel
-    "mouth": 0.8,               # along the nearest Danube groove
-    "wavelength": 16.0,         # meander wavelength of the Isar
+    "min_bend_radius": 2.67,    # tightest bend radius of any groove centreline
+    "danube_heading": [10.0, -40.0],  # its bend, from the west face to the east (degrees)
+    "danube_entry": 0.7,        # where it enters the west face, x half the panel
+    "mouth": 0.9,               # along the Danube
+    "confluence": 65.0,         # angle between Isar and Danube at the mouth (degrees)
+    "wavelength": 18.0,         # meander wavelength of the Isar
     "omega_start": 0.15,        # meander angle of the braided reach upstream (radians)
     "omega_end": 1.0,           # ... at the mouth, capped by the bend radius
     "backwater": 0.45,          # reach above the mouth where the Isar meanders, x panel
-    "confluence": 45.0,         # angle between Isar and Danube at the mouth (degrees)
-    "n_arms": 2,                # side arms, alternating banks; each wraps one island
-    "first_bank": 1,            # bank of the first arm: 1 = left going upstream
-    "arm_length": 12.5,         # along the Isar
-    "arm_bulge": 3.2,           # widest point of its island: bend radius l^2 / (pi^2 b) = 4.9,
-                                # twice the limit, as the Isar's own bends add to the arm's
-    "n_oxbows": 2,              # Altwasser loops (1..3)
-    "oxbow_omega": 2.2,         # meander angle at cut-off (radians)
-    "neck_gap": 1.5,            # open neck of an Altwasser (_RELIEF_RING_GAP x line spacing)
-    "danube_grooves": 3,
-    "danube_width": 3.0,        # between the outer Danube centrelines
-    "focal_radius": 1.0,        # ball radius of the stone at the mouth
-    "stone_radius": 0.6,        # ... of the stones on islands and point bars
-    "min_stone_radius": 0.3,    # smaller stones are left out
-    "n_bars": 2,                # stones on point bars
+    "passes": {"danube": 7, "isar": 5, "arm": 3},   # top layer, side by side
+    "channel_pitch": 0.5,       # between the passes of a layer (half the tool width: one bed)
+    "layer_step": 0.35,         # each layer this much deeper (< tool depth 0.4: no ledge)
+    "arm_length": 20.0,         # along the Isar
+    "arm_bulge": 5.2,           # arm centre from the Isar centre at the widest point
+    "island_head": 0.6,         # the island is widest this far from its tail
+    "stone_radius": {"focal": 1.0, "island": 0.6, "field": 0.8, "gravel": 0.5, "least": 0.3},
+    "n_bars": 2,                # gravel bars in the sharpest Isar bends
     "impact_depth": 0.6,        # 02: impact_depth, as a fraction of the ball radius
     "impact_reach": 1.52,       # rim outer radius / ball radius at 02's defaults (rim_section)
-    "flood_pitch": 1.5,         # between high-water lines (01: line_spacing); 0 = no floodplain
+    "flood_pitch": 1.25,        # between high-water lines; 0 = no floodplain
+    "flood_pressure": 0.3,      # high-water lines are engraved: this fraction of the tool depth
     "flood_blur": 0.5,          # rounds the seams where two floods meet
-    "flood_min_length": 3.0,    # shorter pieces of high-water line are left out
-    "n_field_stones": 3,        # stones out on the floodplain
-    "field_stone_radius": 0.8,
-    "n_gravel": 150,            # most pebbles in the gravel banks
-    "gravel_radius": 0.5,       # largest pebble
+    "flood_min_length": 6.0,    # shorter pieces of high-water line are left out
+    "isar_bank": 1.0,           # no high-water line within this of the Isar's edge
 }
 
 STEP = 0.25                     # sample spacing along every centreline
 FIELD_STEP = 0.1                # grid of the floodplain
 MAX_ROUNDS = 30                 # relaxation rounds before giving up
+CHANNELS = ("danube", "isar", "arm")
 _ROOT = Path(__file__).resolve().parents[2]
-_GUIDE = _ROOT / "data" / "isar_centerline.csv"
 
 
 # ---------------------------------------------------------------------------
@@ -159,7 +167,7 @@ def _longest_run(mask):
 
 
 def _inside(points, limit, first=False):
-    """The longest run of a polyline inside the slab margin, or the run it starts with."""
+    """The longest run of a polyline within limit of the centre, or the run it starts with."""
     inside = np.abs(points).max(axis=1) <= limit
     if first:
         return points[:int(np.argmin(np.append(inside, False)))]
@@ -167,12 +175,13 @@ def _inside(points, limit, first=False):
     return points[i0:i1]
 
 
-def _fit_between(points, a, b):
-    """Turn, scale and move a polyline so it runs from a to b."""
-    p = points[:, 0] + 1j * points[:, 1]
-    za, zb = complex(*a), complex(*b)
-    q = za + (p - p[0]) * (zb - za) / (p[-1] - p[0])
-    return np.stack([q.real, q.imag], axis=1)
+def _end_runs(mask):
+    """mask with only its leading and trailing runs of True kept."""
+    keep = np.zeros(len(mask), bool)
+    keep[:int(np.argmin(np.append(mask, False)))] = True
+    tail = int(np.argmin(np.append(mask[::-1], False)))
+    keep[len(mask) - tail:] = True
+    return keep
 
 
 def _bends(points, min_kappa):
@@ -185,31 +194,23 @@ def _bends(points, min_kappa):
             if abs(kappa[j]) >= min_kappa:
                 apexes.append(j)
             start = i
-    return sorted(apexes, key=lambda j: -abs(kappa[j])), kappa
+    return sorted(apexes, key=lambda j: -abs(kappa[j]))
 
 
-def _oxbow(omega, radius, neck):
+def _nearest(points, clouds):
     """
-    One cut-off loop: a sine-generated bend at large omega, with its neck at
-    the origin and its apex towards +y. The wavelength is the shortest whose
-    sharpest bend still has the given radius.
+    Distance from each point to the nearest groove edge, and which groove that is.
+    clouds: [(centreline points, half width)]; returns (distances, cloud indices).
     """
-    k = 0.98 / (omega * radius)
-    s = np.arange(-math.pi / k, math.pi / k + STEP / 2, STEP)
-    loop = _integrate((0.0, 0.0), omega * np.sin(k * s[:-1] + 0.5 * k * STEP))
-    mid = len(loop) // 2
-    # Past the widest point the two branches close in: open the loop where they
-    # are nearest, or just before they come closer than the neck gap.
-    ends = np.linalg.norm(loop[mid:] - loop[mid::-1][:len(loop) - mid], axis=1)
-    top = int(np.argmax(np.diff(ends) < 0))
-    below = np.nonzero(ends[top:] < neck)[0]
-    reach = top + (int(below[0]) - 1 if len(below) else int(np.argmin(ends[top:])))
-    loop = loop[mid - reach:mid + reach + 1]
-    centre = 0.5 * (loop[0] + loop[-1])
-    up = loop[len(loop) // 2] - centre
-    turn = complex(up[1], up[0]) / abs(complex(*up))      # rotates `up` onto +y
-    z = (loop[:, 0] - centre[0] + 1j * (loop[:, 1] - centre[1])) * turn
-    return np.stack([z.real, z.imag], axis=1)
+    from scipy.spatial import cKDTree
+    dist, which = np.full(len(points), np.inf), np.full(len(points), -1)
+    for hw in sorted({h for _, h in clouds}):
+        group = [k for k, (_, h) in enumerate(clouds) if h == hw]
+        owner = np.concatenate([np.full(len(clouds[k][0]), k) for k in group])
+        d, i = cKDTree(np.vstack([clouds[k][0] for k in group])).query(points)
+        better = d - hw < dist
+        dist[better], which[better] = d[better] - hw, owner[i[better]]
+    return dist, which
 
 
 # ---------------------------------------------------------------------------
@@ -219,22 +220,27 @@ def _oxbow(omega, radius, neck):
 
 class IsarLayout(object):
     """
-    Stones and strokes of the Isarmuendung relief, read by 02 and 06 like a Layout.
+    Stones and strokes of the Isarmuendung relief, read by components 01, 02, 06 and 10.
 
-    strokes   : [(kind, [(x, y), ...])] in carving order; kind isar / arm / oxbow / danube / flood
-    names     : one per stroke, e.g. "arm 2"
+    strokes   : [(kind, [(x, y), ...])] in carving order; kind danube / isar / arm / flood
+    names     : one per stroke; the passes of one channel share it, e.g. "arm"
+    sink      : one per stroke: depth of its layer below the slab top (01 lowers the toolpath)
+    joins     : {channel: the channel it runs into}, e.g. {"isar": "danube"}
     impacts   : [(x, y, ball radius)], focal stone first
-    stones    : one name per impact, e.g. "island 1", "gravel 12"
-    islands   : closed outlines [(x, y), ...] of the uncarved land between the arms
-    junctions : [(x, y)] where a stroke stops short of the groove it joins
+    stones    : one name per impact, e.g. "island", "bar 1"
+    islands   : closed outlines [(x, y), ...] of the land the side arm runs round
+    junctions : [(x, y)] where a channel runs into the one it joins
     angle     : mean flow direction of the Isar (radians), for inclined strikes in 02
     params, notes, log, problems, hotspots : parameters, building notes,
                 relaxation log, unmet constraints, tightest walls
     """
 
-    def __init__(self, strokes, names, impacts, stones, islands, junctions, angle, params, notes):
+    def __init__(self, strokes, names, impacts, stones, islands, junctions, angle, params, notes,
+                 sink=None, joins=None):
         self.strokes = [(kind, [tuple(map(float, q)) for q in pts]) for kind, pts in strokes]
         self.names = names
+        self.sink = list(sink or [0.0] * len(strokes))
+        self.joins = dict(joins or {})
         self.impacts = impacts
         self.stones = stones
         self.islands = [[tuple(map(float, q)) for q in outline] for outline in islands]
@@ -246,20 +252,80 @@ class IsarLayout(object):
         self._xy = np.vstack([pts for _, pts in strokes])
         self._owner = np.concatenate([np.full(len(pts), i) for i, (_, pts) in enumerate(strokes)])
         self._arc = np.concatenate([_arc(pts) for _, pts in strokes])
+        self._hw = np.concatenate([np.full(len(pts), self.half_width(kind)) for kind, pts in strokes])
+        # The passes of one channel share a name: they are one feature and may overlap.
+        feature = {name: i for i, name in enumerate(dict.fromkeys(names))}
+        self._feature = np.concatenate([np.full(len(pts), feature[n]) for n, (_, pts) in zip(names, strokes)])
         # Points of the same stroke closer along it than this are its own groove.
         self._window = 0.5 * math.pi * (2.0 * params["half_width"] + params["min_wall"])
+        # Where a channel runs into the one it joins (the ends of its strokes that
+        # come closer to it than a wall), it is the same groove as that one.
+        self._joins = np.full(len(self._xy), -1)
+        for child, parent in self.joins.items():
+            if child not in feature or parent not in feature:
+                continue
+            into = self._feature == feature[parent]
+            for i in np.unique(self._owner[self._feature == feature[child]]):
+                rows = np.nonzero(self._owner == i)[0]
+                gap = (_distances(self._xy[rows], self._xy[into]) - self._hw[into]).min(axis=1) - self._hw[rows]
+                self._joins[rows[_end_runs(gap < params["min_wall"])]] = feature[parent]
+
+    def _one_groove(self, rows):
+        """Pairs (rows x all points) that are one groove, so need no wall between them: the
+        passes of one channel, a stroke with itself nearby, a channel where it runs into another."""
+        f, j = self._feature, self._joins
+        same = (f[rows, None] == f) & ((self._owner[rows, None] != self._owner)
+                                       | (np.abs(self._arc[rows, None] - self._arc) <= self._window))
+        return same | (j[rows, None] == f) | (f[rows, None] == j)
+
+    def pressure(self, kind):
+        """How far 06 presses the tool in for strokes of this kind, x the tool depth."""
+        return _pressure(self.params, kind)
+
+    def half_width(self, kind):
+        """Half width at the clay surface of this kind's groove (one pass)."""
+        return _groove(self.params, kind)
 
     def spacing(self, kind, x, y):
         """
-        Distance from a point of a stroke to the nearest other groove centreline;
-        06 presses the tool in as far as this leaves min_wall. Points of the same
-        stroke count too (an Altwasser faces itself), unless they are just
-        along the stroke from here.
+        The groove spacing 06 should assume at a point of a stroke. 06 leaves
+        min_wall to a neighbour as wide as the tool, so this is the spacing
+        that leaves min_wall to the real edge of the nearest other groove:
+        2 (distance - its half width) - min_wall. Points of the same stroke
+        count too (a high-water ring faces itself across its gap), unless just along it from here.
         """
         d = np.hypot(self._xy[:, 0] - x, self._xy[:, 1] - y)
-        i = int(np.argmin(d))
-        other = (self._owner != self._owner[i]) | (np.abs(self._arc - self._arc[i]) > self._window)
-        return float(d[other].min())
+        other = ~self._one_groove([int(np.argmin(d))])[0]
+        return float((2.0 * (d - self._hw) - self.params["min_wall"])[other].min())
+
+    def colours(self, points, top):
+        """
+        RGB (n x 3 uint8) of the carved clay at points (n x 3), for the mesh in 10:
+        the top as a map, the sides of the block as a section.
+        """
+        from skimage.measure import points_in_poly
+
+        p = self.params
+        points = np.asarray(points, dtype=float)
+        xy, depth = points[:, :2], top - points[:, 2]
+        rgb = np.tile(_rgb(_STYLE["Floodplain"][2]), (len(points), 1))
+        for outline in self.islands:
+            rgb[points_in_poly(xy, outline) & (depth < 0.05)] = _rgb(_STYLE["Islands"][2])
+
+        # What carved each point: the nearest groove, if the point lies in it.
+        dist, which = _nearest(xy, [(np.array(q), self.half_width(k)) for k, q in self.strokes])
+        kind = np.array([k for k, _ in self.strokes])[which]
+        carved = (dist <= 0.05) & (depth > 0.03)
+        rgb[carved & (kind == "flood")] = _rgb(_STYLE["Floodplain"][1])
+        for x, y, r in self.impacts:
+            rgb[np.hypot(xy[:, 0] - x, xy[:, 1] - y) <= p["impact_reach"] * r] = _rgb(_STYLE["Impacts"][1])
+        water = carved & np.isin(kind, CHANNELS)
+        rgb[water] = _ramp(_WATER, depth[water] / (max(self.sink) + p["layer_step"]))
+
+        # The sides of the block: strata by depth.
+        side = np.abs(xy).max(axis=1) >= 0.5 * p["panel_size"] - 0.2
+        rgb[side] = _ramp(_STRATA, depth[side] / top, steps=True)
+        return rgb.astype(np.uint8)
 
     def __repr__(self):
         counts = {}
@@ -283,6 +349,7 @@ class IsarLayout(object):
                          "(min_bend_radius {:.2f})".format(r, x, y, name, p["min_bend_radius"]))
         overlaps = sum(1 for what, _, _, _ in self.problems if what == "overlap")
         lines += [
+            "deepest cut   : {:.2f} cm (layers) + the tool".format(max(self.sink)),
             "crossings     : {} (pairs of grooves that touch)".format(overlaps),
             "unmet         : {}".format(len(self.problems)),
         ]
@@ -301,17 +368,17 @@ def validate(layout):
     A problem is (what, text, (x, y), names of the features involved).
     """
     p = layout.params
-    w, wall, limit = p["half_width"], p["min_wall"], _limit(p)
-    xy, owner, arc = layout._xy, layout._owner, layout._arc
+    wall, limit = p["min_wall"], _limit(p)
+    xy, owner, hw = layout._xy, layout._owner, layout._hw
     found = []
 
-    # Clay wall between grooves (full groove width: conservative near the tapers).
+    # Clay wall between groove edges (full width also in the tapers: conservative).
     nearest, clear = np.zeros(len(xy), int), np.zeros(len(xy))
     for rows in (slice(c, c + 1000) for c in range(0, len(xy), 1000)):
-        d = _distances(xy[rows], xy)
-        d[(owner[rows, None] == owner) & (np.abs(arc[rows, None] - arc) <= layout._window)] = np.inf
+        d = _distances(xy[rows], xy) - hw[rows, None] - hw
+        d[layout._one_groove(rows)] = np.inf
         nearest[rows] = d.argmin(axis=1)
-        clear[rows] = d.min(axis=1) - 2.0 * w
+        clear[rows] = d.min(axis=1)
     pairs = {}
     for i in np.argsort(clear):
         a, b = layout.names[owner[i]], layout.names[owner[nearest[i]]]
@@ -326,9 +393,11 @@ def validate(layout):
             what = "overlap" if c < 0.0 else "clearance"
             found.append((wall - c, what, "{:.2f} cm between {} and {}".format(c, a, b), at, (a, b)))
 
-    # Bend radius.
-    for name, (_, pts) in zip(layout.names, layout.strokes):
+    # Bend radius (on the slab); the slab margin for all but the rivers, which run through the block.
+    for name, (kind, pts) in zip(layout.names, layout.strokes):
         pts = np.array(pts)
+        i0, i1 = _longest_run(np.abs(pts).max(axis=1) <= 0.5 * p["panel_size"] + p["half_width"])
+        pts = pts[i0:i1]
         kappa = np.abs(_curvature(pts))
         i = int(np.argmax(kappa))
         r = 1.0 / max(kappa[i], 1e-9)
@@ -337,7 +406,7 @@ def validate(layout):
         if r < p["min_bend_radius"] - 0.01:
             found.append((p["min_bend_radius"] - r, "bend", "radius {:.2f} cm on {}".format(r, name),
                           tuple(pts[i]), (name,)))
-        if np.abs(pts).max() > limit + 1e-6:
+        if kind not in ("danube", "isar") and np.abs(pts).max() > limit + 1e-6:
             j = int(np.abs(pts).max(axis=1).argmax())
             found.append((np.abs(pts).max() - limit, "edge", "{} leaves the slab margin".format(name),
                           tuple(pts[j]), (name,)))
@@ -354,6 +423,20 @@ def validate(layout):
     return layout.problems
 
 
+def _pressure(p, kind):
+    return p["flood_pressure"] if kind == "flood" else 1.0
+
+
+def _groove(p, kind):
+    """Half width at the clay surface of one pass: an upright loop pressed in by its pressure."""
+    return p["half_width"] * math.sqrt(1.0 - (1.0 - _pressure(p, kind)) ** 2)
+
+
+def _edge(p, kind):
+    """From a channel's centreline to its edge: its outer pass and that pass's half width."""
+    return 0.5 * (p["passes"].get(kind, 1) - 1) * p["channel_pitch"] + _groove(p, kind)
+
+
 def _limit(p):
     return 0.5 * p["panel_size"] * (1.0 - 2.0 * p["edge_margin"])
 
@@ -361,8 +444,33 @@ def _limit(p):
 def _room(layout, point):
     """Room for a rim at point: to the nearest groove edge less min_wall, and to the slab edge."""
     p = layout.params
-    grooves = np.hypot(*(layout._xy - point).T).min() - p["half_width"] - p["min_wall"]
+    grooves = (np.hypot(*(layout._xy - point).T) - layout._hw).min() - p["min_wall"]
     return min(grooves, 0.5 * p["panel_size"] - max(abs(point[0]), abs(point[1])))
+
+
+def _layers(centre, kind, p):
+    """
+    A channel cut in layers: [(pass, depth below the top)], top layer first.
+    Each layer is two passes narrower and layer_step deeper, and shifts towards
+    the outer bank of a bend: a full pitch per layer at the tightest bend the
+    tool allows (its inner pass at min_bend_radius), in proportion elsewhere.
+    """
+    from scipy.ndimage import gaussian_filter1d
+
+    n, pitch = p["passes"][kind], p["channel_pitch"]
+    tightest = p["min_bend_radius"] + _edge(p, kind) - _groove(p, kind)
+    kappa = _curvature(centre)
+    kappa[:2], kappa[-2:] = kappa[2], kappa[-3]                        # its ends bend as their neighbours
+    # Smoothed over a tool width, so the shift follows the bends, not the sampling.
+    shift = gaussian_filter1d(np.clip(kappa * tightest, -1.0, 1.0), 2.0 * p["half_width"] / STEP, mode="nearest")
+    outward = -shift[:, None] * _normals(centre)
+    out = []
+    for level in range((n + 1) // 2):
+        layer = centre + outward * level * pitch
+        normal = _normals(layer)
+        out += [(layer + normal * (j - 0.5 * (n - 2 * level - 1)) * pitch, level * p["layer_step"])
+                for j in range(n - 2 * level)]
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -371,61 +479,48 @@ def _room(layout, point):
 
 
 def _plan(p):
-    """What the relaxation may ease: the Isar's meander angle, the arms, the Altwasser."""
-    return {"omega_end": p["omega_end"],
-            "arms": {"arm {}".format(k + 1): {"bulge": p["arm_bulge"]} for k in range(int(p["n_arms"]))},
-            "oxbows": ["oxbow {}".format(k + 1) for k in range(int(p["n_oxbows"]))]}
+    """What the relaxation may ease: the Isar's meander angle and the arm."""
+    return {"omega_end": p["omega_end"], "bulge": p["arm_bulge"]}
 
 
 def _relax(plan, names, p):
-    """Ease the worst problem: drop an Altwasser, narrow or drop an arm, calm the Isar."""
-    for name in names:
-        if name in plan["oxbows"]:
-            plan["oxbows"].remove(name)
-            return "{} dropped".format(name)
-    for name in names:
-        if name in plan["arms"]:
-            arm = plan["arms"][name]
-            arm["bulge"] *= 0.8
-            if arm["bulge"] < 2.0 * (2.0 * p["half_width"] + p["min_wall"]):
-                del plan["arms"][name]
-                return "{} dropped (its island got too narrow)".format(name)
-            return "{} narrowed to {:.2f} cm".format(name, arm["bulge"])
-    if any(n == "isar" or n.startswith("danube") for n in names):
+    """Ease the worst problem: narrow or drop the arm, else calm the Isar."""
+    if "arm" in names and plan["bulge"]:
+        plan["bulge"] *= 0.8
+        if plan["bulge"] < _edge(p, "isar") + _edge(p, "arm") + 2.0 * p["min_wall"] + 1.0:
+            plan["bulge"] = 0.0
+            return "arm dropped (its island got too narrow)"
+        return "arm narrowed to {:.2f} cm".format(plan["bulge"])
+    if any(n in ("isar", "danube") for n in names):
         plan["omega_end"] = 0.85 * plan["omega_used"]
         return "Isar meander angle at the mouth eased to {:.2f} rad".format(plan["omega_end"])
     return None
 
 
 def _build(p, plan):
-    """The layout for one plan: Danube, Isar, side arms, Altwasser, then stones."""
-    half, limit, radius = 0.5 * p["panel_size"], _limit(p), p["min_bend_radius"]
-    w, gap = p["half_width"], 2.0 * p["half_width"] + p["min_wall"]
-    notes, strokes, names, junctions = [], [], [], []
+    """The layout for one plan: Danube, Isar, side arm, then stones and gravel."""
+    half, limit, radius, wall = 0.5 * p["panel_size"], _limit(p), p["min_bend_radius"], p["min_wall"]
+    outside = half + p["run_out"]
+    edge = {kind: _edge(p, kind) for kind in ("danube", "isar", "arm")}
+    notes, junctions, islands = [], [], []
 
-    # 1. Danube: parallel grooves along the north edge, an arc turning to the south-east.
-    s = np.arange(0.0, 1.3 * p["panel_size"], STEP)
+    # 1. Danube: the widest channel, across the north of the block in one broad bend.
+    s = np.arange(0.0, 1.5 * p["panel_size"], STEP)
     heading = np.radians(np.interp(s[:-1], [0.0, s[-1]], p["danube_heading"]))
-    centre = _integrate((-half - 2.0, half * p["danube_entry"]), heading)
-    n = int(p["danube_grooves"])
-    spacing = p["danube_width"] / max(n - 1, 1)
-    if spacing < gap:
-        notes.append("Danube spacing raised from {:.2f} to {:.2f} cm (wall)".format(spacing, gap))
-        spacing = gap
-    danube = [_inside(centre + _normals(centre) * (j - 0.5 * (n - 1)) * spacing, limit) for j in range(n)]
+    centre = _inside(_integrate((-outside, half * p["danube_entry"]), heading), outside)
 
-    # 2. Mouth: on the Isar side of the nearest Danube groove, one junction gap away.
-    near = danube[0]
-    i = int(p["mouth"] * (len(near) - 1))
-    tangent = near[min(i + 1, len(near) - 1)] - near[max(i - 1, 0)]
+    # 2. Mouth: in the middle of the Danube's bed; the Isar runs into it.
+    i = int(p["mouth"] * (len(centre) - 1))
+    tangent = centre[i + 1] - centre[i - 1]
     along = math.atan2(tangent[1], tangent[0])
-    mouth = near[i] + (gap + 0.05) * np.array([math.sin(along), -math.cos(along)])
+    mouth = centre[i]
     junctions.append(tuple(mouth))
 
-    # 3. Isar, traced upstream from the mouth: it meets the Danube at the confluence
-    # angle, meanders in the backwater reach and calms into the braided reach above.
+    # 3. Isar, traced upstream from the mouth until it leaves the block: it meets the
+    # Danube at the confluence angle, meanders in the backwater reach and calms into
+    # the braided reach above. Its inner bank bends tightest: the bend limit holds there.
     k = 2.0 * math.pi / p["wavelength"]
-    cap = 0.95 / (k * radius)
+    cap = 0.95 / (k * (radius + edge["isar"] - _groove(p, "isar")))
     plan["omega_used"] = min(plan["omega_end"], cap)
     if plan["omega_end"] > cap:
         notes.append("Isar meander angle capped at {:.2f} rad by the bend radius".format(cap))
@@ -433,103 +528,95 @@ def _build(p, plan):
     backwater = p["backwater"] * p["panel_size"]
     omega = plan["omega_used"] + (p["omega_start"] - plan["omega_used"]) * np.clip(s / backwater, 0, 1)
     upstream = along + math.radians(p["confluence"]) + math.pi
-    isar = _inside(_integrate(mouth, upstream + omega[:-1] * np.sin(k * (s[:-1] + 0.5 * STEP))), limit, True)
-    if _GUIDE.exists():
-        traced = np.loadtxt(_GUIDE, delimiter=",", ndmin=2)[:, :2]
-        isar = _inside(_resample(_fit_between(traced, isar[-1], mouth))[::-1], limit, True)
-        notes.append("Isar follows the traced centreline in {}".format(_GUIDE.name))
-    normal = _normals(isar)
-    s_isar = _arc(isar)
+    isar = _inside(_integrate(mouth, upstream + omega[:-1] * np.sin(k * (s[:-1] + 0.5 * STEP))), outside, True)
+    normal, s_isar = _normals(isar), _arc(isar)
+    in_block = s_isar[int(np.argmin(np.append(np.abs(isar).max(axis=1) <= limit, False))) - 1]
 
-    # 4. Side arms: alternate banks along the braided reach, each bulging out by a
-    # half sine and stopping one junction gap short of the Isar.
-    islands, island_stones, arms = [], [], []
-    length, first = p["arm_length"], p["first_bank"]
-    cursor = {first: 0.5 * backwater, -first: 0.5 * backwater + 3.0}
-    for j, (name, arm) in enumerate(plan["arms"].items()):
-        side = first * (1 if j % 2 == 0 else -1)
-        s0 = cursor[side]
-        cursor[side] = s0 + length + 1.5
-        if s0 + length > s_isar[-1] - 1.0:
-            notes.append("{}: no room left along the Isar".format(name))
-            continue
+    # 4. Side arm in the braided reach, on the bank away from the Danube: a teardrop
+    # bulge leaving the Isar's bed and running back into it, around an island.
+    length, arm = p["arm_length"], None
+    s0 = 0.5 * backwater
+    if plan["bulge"] and s0 + length <= in_block - 1.0:
         idx = np.nonzero((s_isar >= s0) & (s_isar <= s0 + length))[0]
-        bump = side * arm["bulge"] * np.sin(math.pi * (s_isar[idx] - s0) / length)
-        path = isar[idx] + normal[idx] * bump[:, None]
-        i0, i1 = _longest_run(_distances(path, isar).min(axis=1) >= gap)
-        if i1 - i0 < 8:
-            notes.append("{}: too short after the junction gaps".format(name))
-            continue
-        keep = idx[i0:i1]
-        arm_pts = path[i0:i1]
-        arms.append((name, arm_pts[::-1], (s0, s0 + length), side))
-        junctions += [tuple(arm_pts[0]), tuple(arm_pts[-1])]
-        inward = normal[keep] * side * w
-        islands.append(np.vstack([arm_pts - inward, (isar[keep] + inward)[::-1]]))
-        apex = keep[len(keep) // 2]
-        island_stones.append(("island {}".format(len(islands)),
-                              isar[apex] + normal[apex] * side * 0.5 * arm["bulge"]))
-
-    # 5. Altwasser: cut-off loops beside the Isar, neck towards the river, on the
-    # outside of its sharpest bends first, each at the first site where it fits.
-    bends, kappa = _bends(isar, 0.25 / radius)
-    sites = [(j, -np.sign(kappa[j])) for j in bends]
-    sites += [(j, side) for j in range(8, len(isar) - 8, 6) for side in (1, -1)]
-    placed = np.vstack(danube + [isar] + [pts for _, pts, _, _ in arms])
-    oxbows, loop = [], _oxbow(p["oxbow_omega"], radius, p["neck_gap"])
-    for name in plan["oxbows"]:
-        for j, side in sites:
-            out = normal[j] * side
-            a = math.atan2(out[1], out[0]) - 0.5 * math.pi
-            rot = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
-            pts = isar[j] + out * (gap + 0.3) + loop @ rot
-            if np.abs(pts).max() <= limit and _distances(pts, placed).min() >= gap:
-                oxbows.append((name, pts))
-                placed = np.vstack([placed, pts])
-                break
+        mid = idx[len(idx) // 2]
+        side = -np.sign(normal[mid] @ (centre[np.argmin(_distances(isar[mid:mid + 1], centre))] - isar[mid]))
+        u = (s_isar[idx] - s0) / length                                  # 0 at the tail, 1 at the head
+        bump = side * plan["bulge"] * np.sin(math.pi * u ** (math.log(0.5) / math.log(p["island_head"])))
+        path = isar[idx] + normal[idx] * bump[:, None]                   # upstream order
+        i0, i1 = _longest_run(_distances(path, isar).min(axis=1) >= edge["isar"] + wall + edge["arm"])
+        if i1 - i0 >= 8:
+            keep, inward = idx[i0:i1], normal[idx[i0:i1]] * side
+            islands.append(np.vstack([path[i0:i1] - inward * edge["arm"],
+                                      (isar[keep] + inward * edge["isar"])[::-1]]))
+            widest = int(np.argmax(np.abs(bump)))
+            arm = (path, isar[idx[widest]] + normal[idx[widest]] * side
+                   * 0.5 * (edge["isar"] + abs(bump[widest]) - edge["arm"]))
+            junctions += [tuple(path[0]), tuple(path[-1])]
         else:
-            notes.append("{}: no room for it".format(name))
+            notes.append("arm: no room for an island")
 
-    # Strokes in carving order; the Isar flows downstream, towards the mouth.
-    for j, groove in enumerate(danube):
-        strokes.append(("danube", groove))
-        names.append("danube {}".format(j + 1))
-    strokes.append(("isar", isar[::-1]))
-    names.append("isar")
-    for name, pts, _, _ in arms:
-        strokes.append(("arm", pts))
-        names.append(name)
-    for name, pts in oxbows:
-        strokes.append(("oxbow", pts))
-        names.append(name)
+    # Strokes in carving order, layer by layer from the top; every channel flows downstream.
+    strokes, names, sinks = [], [], []
+    channels = [("danube", "danube", centre), ("isar", "isar", isar[::-1])]
+    channels += [("arm", "arm", arm[0][::-1])] if arm else []
+    for kind, name, line in channels:
+        for q, sink in _layers(line, kind, p):
+            strokes.append((kind, q))
+            names.append(name)
+            sinks.append(sink)
     flow = isar[0] - isar[-1]
+    joins = {"isar": "danube", "arm": "isar"}
     layout = IsarLayout(strokes, names, [], [], islands, junctions,
-                        math.atan2(flow[1], flow[0]), dict(p), notes)
+                        math.atan2(flow[1], flow[0]), dict(p), notes, sinks, joins)
 
-    # 6. Stones, each as large as its spot allows (rim clear of every groove by min_wall).
+    # 5. Stones, each as large as its spot allows (rim clear of every groove by min_wall).
+    size, reach = p["stone_radius"], p["impact_reach"]
+
     def fit(point, largest):
-        return min(largest, _room(layout, point) / p["impact_reach"])
+        return min(largest, _room(layout, point) / reach)
 
-    def place(name, start, direction, largest, reach):
-        spots = [start + t * direction for t in np.arange(0.0, reach, 0.1)]
-        sizes = np.array([fit(q, largest) for q in spots])
-        best = int(np.argmax(sizes >= 0.9 * sizes.max()))      # nearest spot with nearly the most room
-        if sizes[best] < p["min_stone_radius"]:
+    def add_stone(name, point, r):
+        if r < size["least"]:
             notes.append("{}: no room for a stone".format(name))
-            return
-        layout.impacts.append((float(spots[best][0]), float(spots[best][1]), float(sizes[best])))
+            return False
+        layout.impacts.append((float(point[0]), float(point[1]), float(r)))
         layout.stones.append(name)
+        return True
 
-    # The focal stone sits in the wide angle between the upstream Danube and the Isar.
-    upstream_danube = -np.array([math.cos(along), math.sin(along)])
-    bisector = upstream_danube + (isar[1] - isar[0]) / np.linalg.norm(isar[1] - isar[0])
-    place("focal", mouth, bisector / np.linalg.norm(bisector), p["focal_radius"], 6.0)
-    for name, point in island_stones:
-        place(name, point, np.zeros(2), p["stone_radius"], 0.1)
-    arm_reach = [span for _, _, span, _ in arms]
-    bars = [j for j in bends if s_isar[j] > 4.0 and not any(a <= s_isar[j] <= b for a, b in arm_reach)]
-    for n_bar, j in enumerate(bars[:int(p["n_bars"])]):
-        place("bar {}".format(n_bar + 1), isar[j], normal[j] * np.sign(kappa[j]), p["stone_radius"], 4.0)
+    # The focal stone sits in the wide angle between the upstream Danube and the Isar:
+    # the nearest spot along the bisector with nearly the most room.
+    bisector = (isar[1] - isar[0]) / np.linalg.norm(isar[1] - isar[0]) - np.array([math.cos(along), math.sin(along)])
+    spots = [mouth + t * bisector / np.linalg.norm(bisector) for t in np.arange(0.0, 8.0, 0.1)]
+    sizes = np.array([fit(q, size["focal"]) for q in spots])
+    best = int(np.argmax(sizes >= 0.9 * sizes.max()))
+    add_stone("focal", spots[best], sizes[best])
+    if arm:
+        add_stone("island", arm[1], fit(arm[1], size["island"]))
+
+    # 7. Gravel bars on the inside of bends, from the apex downstream to the next
+    # inflection, rims touching; the pebbles shrink downstream (coarse gravel settles first).
+    def bar(name, line, j, bank_edge):
+        line_kappa, line_normal, line_s = _curvature(line), _normals(line), _arc(line)
+        bank = np.sign(line_kappa[j])
+        end = j
+        while end > 0 and np.sign(line_kappa[end - 1]) == bank:
+            end -= 1
+        span, count = max(line_s[j] - line_s[end], 1e-9), 0
+        for i in range(j, end - 1, -1):                                  # downstream
+            r = size["gravel"] - (size["gravel"] - size["least"]) * (line_s[j] - line_s[i]) / span
+            point = line[i] + line_normal[i] * bank * (bank_edge + wall + reach * r)
+            touching = any(np.hypot(point[0] - x, point[1] - y) < reach * (q + r) for x, y, q in layout.impacts)
+            if not touching and fit(point, r) >= r - 1e-6:
+                layout.impacts.append((float(point[0]), float(point[1]), float(r)))
+                count += 1
+                layout.stones.append("{}/{}".format(name, count))
+
+    bends = _bends(isar, 0.25 / radius)
+    in_reach = [j for j in bends if 4.0 < s_isar[j] < in_block]
+    for n_bar, j in enumerate(in_reach[:int(p["n_bars"])]):
+        bar("bar {}".format(n_bar + 1), isar, j, edge["isar"])
+    if arm:
+        bar("arm bar", arm[0], int(np.argmax(np.abs(_curvature(arm[0])))), edge["arm"])
     return layout
 
 
@@ -537,69 +624,76 @@ def _floodplain(layout):
     """
     The layout with stones out on the floodplain and its high-water lines.
 
-    The flood reaches a point after its distance to the nearest groove, or to
-    the nearest stone less its first ring (clear of the rim by min_wall, and
-    no tighter than min_bend_radius) plus one pitch. Field stones go where it arrives last;
-    the lines are its levels. A line is kept only where it keeps the clay wall
-    to everything carved before it, stays outside rims, islands and the slab
-    margin, and bends no tighter than min_bend_radius: the constraints cut the
-    seams, inner lines first.
+    The flood reaches a point after its distance to the nearest groove edge
+    (the Isar's edge pushed out by its bank), or to the first ring around a
+    stone (clear of the rim by min_wall, no tighter than min_bend_radius).
+    Field stones go where it arrives last, while there is room for a first
+    ring and one line beyond it; the lines are its levels, every flood_pitch.
+    A line is kept only where it keeps min_wall to the edge of everything
+    carved before it, stays outside rims, islands and the slab margin, and
+    bends no tighter than min_bend_radius: the constraints cut the seams,
+    inner lines first.
     """
     from scipy.ndimage import binary_dilation, gaussian_filter, gaussian_filter1d
-    from scipy.spatial import cKDTree
     from skimage.draw import polygon2mask
     from skimage.measure import find_contours
 
     p = layout.params
-    w, wall, pitch, limit = p["half_width"], p["min_wall"], p["flood_pitch"], _limit(p)
-    gap = 2.0 * w + wall
+    wall, pitch, limit, hw = p["min_wall"], p["flood_pitch"], _limit(p), layout.half_width("flood")
+    first, gap = wall + hw, 2.0 * hw + wall          # first line from an edge; between two lines
     axis = np.arange(-limit, limit + FIELD_STEP / 2, FIELD_STEP)
     X, Y = np.meshgrid(axis, axis, indexing="ij")
+    cells = np.stack([X.ravel(), Y.ravel()], axis=1)
     land = np.ones(X.shape, bool)
     for outline in layout.islands:
         land &= ~polygon2mask(X.shape, (np.array(outline) + limit) / FIELD_STEP)
-    water = cKDTree(layout._xy).query(np.stack([X.ravel(), Y.ravel()], axis=1))[0].reshape(X.shape)
+    taken = [(np.array(q), layout.half_width(k) + (p["isar_bank"] if k == "isar" else 0.0))
+             for k, q in layout.strokes]
+    water = _nearest(cells, taken)[0].reshape(X.shape)
 
-    def ring(r):
-        return max(p["impact_reach"] * r + w + wall, 1.05 * p["min_bend_radius"])
+    def ring(r):                                    # radius of the first ring around a stone
+        return max(p["impact_reach"] * r + wall + hw, 1.05 * p["min_bend_radius"])
 
     def arrival(impacts):
         f = water
         for x, y, r in impacts:
-            f = np.minimum(f, np.hypot(X - x, Y - y) - ring(r) + pitch)
+            f = np.minimum(f, np.hypot(X - x, Y - y) - ring(r) + first)
         return f
 
-    # Field stones, each with room for its rim and one high-water line around it.
+    # Field stones where the flood arrives last, while a ring and a line fit.
     impacts, stones = list(layout.impacts), list(layout.stones)
     edge = limit - np.maximum(np.abs(X), np.abs(Y))
-    for k in range(int(p["n_field_stones"])):
+    r = p["stone_radius"]["field"]
+    while True:
         f = np.where(land, np.minimum(arrival(impacts), edge), -np.inf)
         i = np.unravel_index(np.argmax(f), f.shape)
-        r = min(p["field_stone_radius"], (f[i] - pitch - w - wall) / p["impact_reach"])
-        if r < p["min_stone_radius"] or f[i] < ring(r) + pitch:
+        if f[i] < ring(r) + pitch:
             break
         impacts.append((float(X[i]), float(Y[i]), float(r)))
-        stones.append("field {}".format(k + 1))
+        stones.append("field {}".format(len(impacts) - len(layout.impacts)))
 
-    # 7. High-water lines: levels of the (blurred) arrival time, inner levels first.
-    f = gaussian_filter(arrival(impacts), p["flood_blur"] / FIELD_STEP)
-    rims = [(x, y, p["impact_reach"] * r + w + wall) for x, y, r in impacts]
+    # 6. High-water lines: levels of the arrival time, inner levels first. The blur
+    # only rounds the seams where two floods meet (it never raises the time), so
+    # each line keeps its exact distance to the water it follows.
+    f = arrival(impacts)
+    f = np.minimum(f, gaussian_filter(f, p["flood_blur"] / FIELD_STEP))
+    rims = [(x, y, p["impact_reach"] * r + wall + hw) for x, y, r in impacts]
     flow = np.array([math.cos(layout.angle), math.sin(layout.angle)])
-    neck, spread = int(round(p["neck_gap"] / STEP)), int(math.ceil(0.5 * gap / STEP))
-    taken, lines = [layout._xy], []
-    for level in pitch * np.arange(1, int(f[land].max() / pitch) + 1):
+    neck, spread = int(round(pitch / STEP)), int(math.ceil(0.5 * gap / STEP))
+    lines = []
+    for level in np.arange(first + 0.05, f[land].max(), pitch):     # + grid tolerance
         for c in sorted(find_contours(f, level, mask=land), key=len, reverse=True):
             pts = _resample(axis[0] + c * FIELD_STEP)
             closed = np.hypot(*(pts[0] - pts[-1])) < STEP
             pts = gaussian_filter1d(pts[:-1] if closed else pts, 2.0, axis=0, mode="wrap" if closed else "nearest")
-            if closed:           # opened downstream, like the gap in a Zen ring
+            if closed:           # opened downstream by one line spacing, where the hand lifts off
                 pts = np.roll(pts, neck // 2 - int(np.argmax(pts @ flow)), axis=0)[neck:]
             if len(pts) * STEP < p["flood_min_length"]:
                 continue
             s = _arc(pts)
             d = _distances(pts, pts)
             d[np.abs(s[:, None] - s) <= layout._window] = np.inf
-            ok = (cKDTree(np.vstack(taken)).query(pts)[0] >= gap) & (d.min(axis=1) >= gap)
+            ok = (_nearest(pts, taken)[0] >= first) & (d.min(axis=1) >= gap)
             ok &= (np.abs(pts).max(axis=1) <= limit) & (np.abs(_curvature(pts)) <= 1.0 / p["min_bend_radius"])
             for x, y, reach in rims:
                 ok &= np.hypot(pts[:, 0] - x, pts[:, 1] - y) >= reach
@@ -609,27 +703,15 @@ def _floodplain(layout):
             for i0, i1 in zip(edges[::2], edges[1::2]):
                 if s[i1 - 1] - s[i0] >= p["flood_min_length"]:
                     lines.append(pts[i0:i1])
-                    taken.append(pts[i0:i1])
-    # 8. Gravel: pebbles where there is room left, largest gaps first, inside the
-    # slab margin. Their rims may touch, as the stones of a gravel bank do.
-    reach, fields = p["impact_reach"], len(impacts) - len(layout.impacts)
-    room = cKDTree(np.vstack(taken)).query(np.stack([X.ravel(), Y.ravel()], axis=1))[0].reshape(X.shape)
-    room = np.minimum(room - w - wall, edge)
-    for x, y, r in impacts:
-        room = np.minimum(room, np.hypot(X - x, Y - y) - reach * r)
-    for k in range(int(p["n_gravel"])):
-        i = np.unravel_index(np.argmax(room), room.shape)
-        r = min(p["gravel_radius"], room[i] / reach)
-        if r < p["min_stone_radius"]:
-            break
-        impacts.append((float(X[i]), float(Y[i]), float(r)))
-        stones.append("gravel {}".format(k + 1))
-        room = np.minimum(room, np.hypot(X - X[i], Y - Y[i]) - reach * r)
-    layout.notes.append("floodplain: {} high-water lines, {:.0f} cm, {} field stones, {} pebbles".format(
-        len(lines), sum(_arc(q)[-1] for q in lines), fields, len(impacts) - len(layout.impacts) - fields))
+                    taken.append((pts[i0:i1], hw))
+
+    layout.notes.append("floodplain: {} high-water lines, {:.0f} cm, {} field stones; {} pebbles in bars".format(
+        len(lines), sum(_arc(q)[-1] for q in lines), len(impacts) - len(layout.impacts),
+        sum(1 for n in stones if "bar" in n)))
     return IsarLayout(layout.strokes + [("flood", q) for q in lines],
                       layout.names + ["flood {}".format(k + 1) for k in range(len(lines))],
-                      impacts, stones, layout.islands, layout.junctions, layout.angle, p, layout.notes)
+                      impacts, stones, layout.islands, layout.junctions, layout.angle, p, layout.notes,
+                      layout.sink + [0.0] * len(lines), layout.joins)
 
 
 def isarmuendung_layout(**params):
@@ -660,22 +742,38 @@ def isarmuendung_layout(**params):
 
 
 # ---------------------------------------------------------------------------
-# 4. files for Rhino / Grasshopper (command line only)
+# 4. colours, and the files for Rhino / Grasshopper (command line only)
 # ---------------------------------------------------------------------------
 
-_LAYERS = {                                  # layer: (colour, strokes of this kind)
-    "Slab_Boundary": ("#191919", None),
-    "Isar_Main": ("#257de0", "isar"),
-    "Isar_SideArms": ("#00b894", "arm"),
-    "Altwasser": ("#f47230", "oxbow"),
-    "Danube": ("#5f6b7a", "danube"),
-    "Floodplain": ("#b59b7c", "flood"),
-    "Islands": ("#8aa37a", None),
-    "Impacts": ("#191919", None),
-    "Rims": ("#9c9c9c", None),
-    "Junctions": ("#6a4ce2", None),
-    "Validation_Errors": ("#ec4647", None),
+_STYLE = {                       # layer: (strokes of this kind, map colour, mesh colour)
+    "Slab_Boundary": (None, "#191919", None),
+    "Danube": ("danube", "#1f3f73", None),
+    "Isar_Main": ("isar", "#2f6fb0", None),
+    "Isar_SideArms": ("arm", "#5d9fd0", None),
+    "Floodplain": ("flood", "#8f6c46", "#dcb98c"),    # mesh: the floodplain clay
+    "Islands": (None, "#6f8a4e", "#7c9a58"),
+    "Impacts": (None, "#8f8f88", None),
+    "Rims": (None, "#9c9c9c", None),
+    "Junctions": (None, "#6a4ce2", None),
+    "Validation_Errors": (None, "#ec4647", None),
 }
+_WATER = [(0.0, "#d8c39a"), (0.1, "#a7cde3"), (1.0, "#1f3f73")]     # bank sand -> shallow -> deep
+_STRATA = [(0.0, "#5f4a33"), (0.07, "#b08a5c"), (0.35, "#d6bd8e"),  # topsoil, loam, sand,
+           (0.55, "#9e9a8f"), (0.75, "#7b5b41")]                    # gravel, clay (from the top down)
+
+
+def _rgb(colour):
+    return np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)], dtype=float)
+
+
+def _ramp(stops, t, steps=False):
+    """Colours along a ramp [(t, colour)] at t (0..1): blended, or in bands (steps)."""
+    t = np.clip(np.asarray(t, dtype=float), 0.0, 1.0)
+    at = np.array([a for a, _ in stops])
+    colours = np.array([_rgb(c) for _, c in stops])
+    if steps:
+        return colours[np.searchsorted(at, t, side="right") - 1]
+    return np.stack([np.interp(t, at, colours[:, c]) for c in range(3)], axis=1)
 
 
 def write_outputs(layout, folder):
@@ -694,8 +792,8 @@ def _as_json(layout):
         return [[round(x, 4), round(y, 4)] for x, y in points]
     return {
         "units": "cm", "params": p,
-        "curves": [{"name": n, "type": kind, "closed": False, "points": pts(q)}
-                   for n, (kind, q) in zip(layout.names, layout.strokes)]
+        "curves": [{"name": n, "type": kind, "depth": sink, "closed": False, "points": pts(q)}
+                   for n, (kind, q), sink in zip(layout.names, layout.strokes, layout.sink)]
                   + [{"name": "island {}".format(i + 1), "type": "island", "closed": True, "points": pts(q)}
                      for i, q in enumerate(layout.islands)],
         "impacts": [{"name": n, "x": x, "y": y, "radius": r, "depth": p["impact_depth"] * r}
@@ -708,36 +806,36 @@ def _as_json(layout):
 
 
 def _write_3dm(layout, path, scale=10.0):
-    """NURBS curves (degree 3 on every second sample) in millimetres, one layer each."""
+    """NURBS curves (degree 3 on every second sample) in millimetres, one layer each, at their depth."""
     import rhino3dm as r3
 
     model = r3.File3dm()
     model.Settings.ModelUnitSystem = r3.UnitSystem.Millimeters
     index = {name: model.Layers.AddLayer(name, tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
-             for name, (c, _) in _LAYERS.items()}
+             for name, (_, c, _) in _STYLE.items()}
 
     def attributes(layer):
         a = r3.ObjectAttributes()
         a.LayerIndex = index[layer]
         return a
 
-    def point(x, y):
-        return r3.Point3d(scale * x, scale * y, 0.0)
+    def point(x, y, z=0.0):
+        return r3.Point3d(scale * x, scale * y, -scale * z)
 
-    def curve(points, closed=False):
-        cps = [point(x, y) for x, y in points[::2]]
+    def curve(points, closed=False, z=0.0):
+        cps = [point(x, y, z) for x, y in points[::2]]
         if closed:
             return r3.NurbsCurve.Create(True, 3, cps)
-        cps[-1] = point(*points[-1])
+        cps[-1] = point(*points[-1], z)
         return r3.Curve.CreateControlPointCurve(cps, 3)
 
     half = 0.5 * layout.params["panel_size"]
     corners = [point(sx * half, sy * half) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
     model.Objects.AddPolyline(corners, attributes("Slab_Boundary"))
-    for layer, (_, kind) in _LAYERS.items():
-        for k, pts in layout.strokes:
+    for layer, (kind, _, _) in _STYLE.items():
+        for (k, pts), sink in zip(layout.strokes, layout.sink):
             if k == kind:
-                model.Objects.AddCurve(curve(pts), attributes(layer))
+                model.Objects.AddCurve(curve(pts, z=sink), attributes(layer))
     for outline in layout.islands:
         model.Objects.AddCurve(curve(outline, closed=True), attributes("Islands"))
     d = layout.params["impact_depth"]
@@ -755,7 +853,7 @@ def _write_3dm(layout, path, scale=10.0):
 
 
 def _write_png(layout, path):
-    """Top view: grooves at their true width, islands, stones with their rims, tightest walls."""
+    """Top view: grooves at their true width (top layer), islands, stones with their rims, tightest walls."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -768,16 +866,19 @@ def _write_png(layout, path):
     ax.set_xlim(-0.5 * span, 0.5 * span)
     ax.set_ylim(-0.5 * span, 0.5 * span)
     ax.set_axis_off()
-    groove = 2.0 * p["half_width"] * 0.98 * 7.8 * 72.0 / span     # groove width in points
+    points = 0.98 * 7.8 * 72.0 / span                                # points per cm
 
     ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, facecolor="#f3ebe0", edgecolor="#191919", lw=0.8))
     for outline in layout.islands:
-        ax.add_patch(Polygon(outline, closed=True, facecolor="#dfe8d5", edgecolor="none"))
-    labels = {"isar": "Isar", "arm": "side arms", "oxbow": "Altwasser", "danube": "Danube", "flood": "high-water lines"}
-    for layer, (colour, kind) in _LAYERS.items():
-        runs = [np.array(q) for k, q in layout.strokes if k == kind]
+        ax.add_patch(Polygon(outline, closed=True, facecolor=_STYLE["Islands"][2], edgecolor="none", alpha=0.6))
+    labels = {"isar": "Isar", "arm": "side arm", "danube": "Danube", "flood": "high-water lines"}
+    frame = Rectangle((-half, -half), 2 * half, 2 * half, transform=ax.transData)
+    for layer, (kind, colour, _) in _STYLE.items():
+        runs = [np.array(q) for (k, q), sink in zip(layout.strokes, layout.sink) if k == kind and sink == 0.0]
+        groove = 2.0 * layout.half_width(kind) * points if kind else 0
         for q in runs:
-            ax.plot(q[:, 0], q[:, 1], color=colour, lw=groove, solid_capstyle="round")
+            line, = ax.plot(q[:, 0], q[:, 1], color=colour, lw=groove, solid_capstyle="butt")
+            line.set_clip_path(frame)
         if runs:
             ax.plot([], [], color=colour, lw=6, label=labels[kind])
     d = p["impact_depth"]
@@ -796,7 +897,7 @@ def _write_png(layout, path):
 
     ax.plot([], [], marker="o", ms=7, mfc="#191919", mec="none", ls="none", label="stone (crater)")
     ax.plot([], [], marker="o", ms=14, mfc="none", mec="#191919", ls="none", label="tightest walls (cm)")
-    ax.add_patch(Polygon([[0, 0]], facecolor="#dfe8d5", label="islands"))
+    ax.add_patch(Polygon([[0, 0]], facecolor=_STYLE["Islands"][2], label="island"))
     ax.legend(loc="upper left", bbox_to_anchor=(0.745, 0.80), bbox_transform=fig.transFigure,
               fontsize=9, frameon=False, handlelength=1.8, labelspacing=0.9)
     status = "PASS" if not layout.problems else "{} unmet".format(len(layout.problems))

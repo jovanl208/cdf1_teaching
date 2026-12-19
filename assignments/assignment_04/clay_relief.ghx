@@ -101,9 +101,9 @@
         </chunk>
         <chunk name="DefinitionObjects">
           <items count="1">
-            <item name="ObjectCount" type_name="gh_int32" type_code="3">42</item>
+            <item name="ObjectCount" type_name="gh_int32" type_code="3">39</item>
           </items>
-          <chunks count="42">
+          <chunks count="39">
             <chunk name="Object" index="0">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">06953bda-1d37-4d58-9b38-4b3c74e54c8f</item>
@@ -396,136 +396,6 @@
                 <chunk name="Container">
                   <items count="6">
                     <item name="Description" type_name="gh_string" type_code="10">Numeric slider for single values</item>
-                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">00de95f9-be23-441e-851a-0039f863423c</item>
-                    <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
-                    <item name="NickName" type_name="gh_string" type_code="10">line_spacing</item>
-                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
-                    <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
-                  </items>
-                  <chunks count="2">
-                    <chunk name="Attributes">
-                      <items count="1">
-                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>250</X>
-                          <Y>162</Y>
-                          <W>220</W>
-                          <H>20</H>
-                        </item>
-                      </items>
-                    </chunk>
-                    <chunk name="Slider">
-                      <items count="7">
-                        <item name="Digits" type_name="gh_int32" type_code="3">2</item>
-                        <item name="GripDisplay" type_name="gh_int32" type_code="3">1</item>
-                        <item name="Interval" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Max" type_name="gh_double" type_code="6">3</item>
-                        <item name="Min" type_name="gh_double" type_code="6">0.8</item>
-                        <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">1.5</item>
-                      </items>
-                    </chunk>
-                  </chunks>
-                </chunk>
-              </chunks>
-            </chunk>
-            <chunk name="Object" index="5">
-              <items count="2">
-                <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
-                <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
-              </items>
-              <chunks count="1">
-                <chunk name="Container">
-                  <items count="6">
-                    <item name="Description" type_name="gh_string" type_code="10">Numeric slider for single values</item>
-                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">20cdff08-ae21-4032-8e62-e43e41e4c7cd</item>
-                    <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
-                    <item name="NickName" type_name="gh_string" type_code="10">flow_angle</item>
-                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
-                    <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
-                  </items>
-                  <chunks count="2">
-                    <chunk name="Attributes">
-                      <items count="1">
-                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>250</X>
-                          <Y>182</Y>
-                          <W>220</W>
-                          <H>20</H>
-                        </item>
-                      </items>
-                    </chunk>
-                    <chunk name="Slider">
-                      <items count="7">
-                        <item name="Digits" type_name="gh_int32" type_code="3">0</item>
-                        <item name="GripDisplay" type_name="gh_int32" type_code="3">1</item>
-                        <item name="Interval" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Max" type_name="gh_double" type_code="6">90</item>
-                        <item name="Min" type_name="gh_double" type_code="6">-90</item>
-                        <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">12</item>
-                      </items>
-                    </chunk>
-                  </chunks>
-                </chunk>
-              </chunks>
-            </chunk>
-            <chunk name="Object" index="6">
-              <items count="2">
-                <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
-                <item name="Name" type_name="gh_string" type_code="10">Panel</item>
-              </items>
-              <chunks count="1">
-                <chunk name="Container">
-                  <items count="8">
-                    <item name="Description" type_name="gh_string" type_code="10">A panel for custom notes and text values</item>
-                    <item name="InstanceGuid" type_name="gh_guid" type_code="9">374c991b-5474-4ad2-9e41-72a7fe7e36ba</item>
-                    <item name="Name" type_name="gh_string" type_code="10">Panel</item>
-                    <item name="NickName" type_name="gh_string" type_code="10">layout_mode</item>
-                    <item name="Optional" type_name="gh_bool" type_code="1">false</item>
-                    <item name="ScrollRatio" type_name="gh_double" type_code="6">0</item>
-                    <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
-                    <item name="UserText" type_name="gh_string" type_code="10">isarmuendung</item>
-                  </items>
-                  <chunks count="2">
-                    <chunk name="Attributes">
-                      <items count="4">
-                        <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                          <X>250</X>
-                          <Y>202</Y>
-                          <W>220</W>
-                          <H>38</H>
-                        </item>
-                        <item name="MarginLeft" type_name="gh_int32" type_code="3">0</item>
-                        <item name="MarginRight" type_name="gh_int32" type_code="3">0</item>
-                        <item name="MarginTop" type_name="gh_int32" type_code="3">0</item>
-                      </items>
-                    </chunk>
-                    <chunk name="PanelProperties">
-                      <items count="7">
-                        <item name="Colour" type_name="gh_drawing_color" type_code="36">
-                          <ARGB>255;255;250;90</ARGB>
-                        </item>
-                        <item name="DrawIndices" type_name="gh_bool" type_code="1">true</item>
-                        <item name="DrawPaths" type_name="gh_bool" type_code="1">true</item>
-                        <item name="Multiline" type_name="gh_bool" type_code="1">true</item>
-                        <item name="SpecialCodes" type_name="gh_bool" type_code="1">false</item>
-                        <item name="Stream" type_name="gh_bool" type_code="1">false</item>
-                        <item name="Wrap" type_name="gh_bool" type_code="1">true</item>
-                      </items>
-                    </chunk>
-                  </chunks>
-                </chunk>
-              </chunks>
-            </chunk>
-            <chunk name="Object" index="7">
-              <items count="2">
-                <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
-                <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
-              </items>
-              <chunks count="1">
-                <chunk name="Container">
-                  <items count="6">
-                    <item name="Description" type_name="gh_string" type_code="10">Numeric slider for single values</item>
                     <item name="InstanceGuid" type_name="gh_guid" type_code="9">70b19df8-c8b3-4229-b807-1f4a7eb4ec1b</item>
                     <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
                     <item name="NickName" type_name="gh_string" type_code="10">tool_half_width</item>
@@ -558,7 +428,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="8">
+            <chunk name="Object" index="5">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -599,7 +469,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="9">
+            <chunk name="Object" index="6">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -630,7 +500,7 @@
                           <X>563</X>
                           <Y>120</Y>
                           <W>170</W>
-                          <H>144</H>
+                          <H>124</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
                           <X>660</X>
@@ -639,15 +509,12 @@
                       </items>
                     </chunk>
                     <chunk name="ParameterData">
-                      <items count="15">
-                        <item name="InputCount" type_name="gh_int32" type_code="3">7</item>
+                      <items count="12">
+                        <item name="InputCount" type_name="gh_int32" type_code="3">4</item>
                         <item name="InputId" index="0" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="1" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="2" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="3" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
-                        <item name="InputId" index="4" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
-                        <item name="InputId" index="5" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
-                        <item name="InputId" index="6" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="OutputCount" type_name="gh_int32" type_code="3">6</item>
                         <item name="OutputId" index="0" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="OutputId" index="1" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
@@ -656,7 +523,7 @@
                         <item name="OutputId" index="4" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="OutputId" index="5" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                       </items>
-                      <chunks count="13">
+                      <chunks count="10">
                         <chunk name="InputParam" index="0">
                           <items count="13">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
@@ -739,123 +606,6 @@
                           <items count="13">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
                             <item name="Description" type_name="gh_string" type_code="10">Converts to collection of floating point numbers</item>
-                            <item name="InstanceGuid" type_name="gh_guid" type_code="9">7550e97c-d1ac-4920-870b-9eee293fdcd9</item>
-                            <item name="Name" type_name="gh_string" type_code="10">line_spacing</item>
-                            <item name="NickName" type_name="gh_string" type_code="10">line_spacing</item>
-                            <item name="Optional" type_name="gh_bool" type_code="1">true</item>
-                            <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
-                            <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
-                            <item name="ShowTypeHints" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Source" index="0" type_name="gh_guid" type_code="9">00de95f9-be23-441e-851a-0039f863423c</item>
-                            <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
-                            <item name="ToolTip" type_name="gh_string" type_code="10"></item>
-                            <item name="TypeHintID" type_name="gh_guid" type_code="9">9d51e32e-c038-4352-9554-f4137ca91b9a</item>
-                          </items>
-                          <chunks count="2">
-                            <chunk name="Attributes">
-                              <items count="2">
-                                <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>565</X>
-                                  <Y>162</Y>
-                                  <W>80</W>
-                                  <H>20</H>
-                                </item>
-                                <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>606.5</X>
-                                  <Y>172</Y>
-                                </item>
-                              </items>
-                            </chunk>
-                            <chunk name="ConverterData">
-                              <items count="2">
-                                <item name="AssemblyName" type_name="gh_string" type_code="10">System.Private.CoreLib</item>
-                                <item name="TypeName" type_name="gh_string" type_code="10">System.Double</item>
-                              </items>
-                            </chunk>
-                          </chunks>
-                        </chunk>
-                        <chunk name="InputParam" index="3">
-                          <items count="13">
-                            <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Description" type_name="gh_string" type_code="10">Converts to collection of floating point numbers</item>
-                            <item name="InstanceGuid" type_name="gh_guid" type_code="9">92c57f89-8681-4540-ae8c-f7906e83da0b</item>
-                            <item name="Name" type_name="gh_string" type_code="10">flow_angle</item>
-                            <item name="NickName" type_name="gh_string" type_code="10">flow_angle</item>
-                            <item name="Optional" type_name="gh_bool" type_code="1">true</item>
-                            <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
-                            <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
-                            <item name="ShowTypeHints" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Source" index="0" type_name="gh_guid" type_code="9">20cdff08-ae21-4032-8e62-e43e41e4c7cd</item>
-                            <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
-                            <item name="ToolTip" type_name="gh_string" type_code="10"></item>
-                            <item name="TypeHintID" type_name="gh_guid" type_code="9">9d51e32e-c038-4352-9554-f4137ca91b9a</item>
-                          </items>
-                          <chunks count="2">
-                            <chunk name="Attributes">
-                              <items count="2">
-                                <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>565</X>
-                                  <Y>182</Y>
-                                  <W>80</W>
-                                  <H>20</H>
-                                </item>
-                                <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>606.5</X>
-                                  <Y>192</Y>
-                                </item>
-                              </items>
-                            </chunk>
-                            <chunk name="ConverterData">
-                              <items count="2">
-                                <item name="AssemblyName" type_name="gh_string" type_code="10">System.Private.CoreLib</item>
-                                <item name="TypeName" type_name="gh_string" type_code="10">System.Double</item>
-                              </items>
-                            </chunk>
-                          </chunks>
-                        </chunk>
-                        <chunk name="InputParam" index="4">
-                          <items count="13">
-                            <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Description" type_name="gh_string" type_code="10">rhinoscriptsyntax geometry</item>
-                            <item name="InstanceGuid" type_name="gh_guid" type_code="9">488d60d9-d39d-4622-8dbd-d1792253db48</item>
-                            <item name="Name" type_name="gh_string" type_code="10">layout_mode</item>
-                            <item name="NickName" type_name="gh_string" type_code="10">layout_mode</item>
-                            <item name="Optional" type_name="gh_bool" type_code="1">true</item>
-                            <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
-                            <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
-                            <item name="ShowTypeHints" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Source" index="0" type_name="gh_guid" type_code="9">374c991b-5474-4ad2-9e41-72a7fe7e36ba</item>
-                            <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
-                            <item name="ToolTip" type_name="gh_string" type_code="10"></item>
-                            <item name="TypeHintID" type_name="gh_guid" type_code="9">1c282eeb-dd16-439f-94e4-7d92b542fe8b</item>
-                          </items>
-                          <chunks count="2">
-                            <chunk name="Attributes">
-                              <items count="2">
-                                <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
-                                  <X>565</X>
-                                  <Y>202</Y>
-                                  <W>80</W>
-                                  <H>20</H>
-                                </item>
-                                <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
-                                  <X>606.5</X>
-                                  <Y>212</Y>
-                                </item>
-                              </items>
-                            </chunk>
-                            <chunk name="ConverterData">
-                              <items count="2">
-                                <item name="AssemblyName" type_name="gh_string" type_code="10">System.Private.CoreLib</item>
-                                <item name="TypeName" type_name="gh_string" type_code="10">System.Object</item>
-                              </items>
-                            </chunk>
-                          </chunks>
-                        </chunk>
-                        <chunk name="InputParam" index="5">
-                          <items count="13">
-                            <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
-                            <item name="Description" type_name="gh_string" type_code="10">Converts to collection of floating point numbers</item>
                             <item name="InstanceGuid" type_name="gh_guid" type_code="9">ef42e4a6-3199-484e-9dcc-ee7053e08916</item>
                             <item name="Name" type_name="gh_string" type_code="10">tool_half_width</item>
                             <item name="NickName" type_name="gh_string" type_code="10">tool_half_width</item>
@@ -891,7 +641,7 @@
                             </chunk>
                           </chunks>
                         </chunk>
-                        <chunk name="InputParam" index="6">
+                        <chunk name="InputParam" index="3">
                           <items count="13">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
                             <item name="Description" type_name="gh_string" type_code="10">Converts to collection of floating point numbers</item>
@@ -1165,7 +915,7 @@
                         <item name="MarshGuids" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshInputs" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshOutputs" type_name="gh_bool" type_code="1">true</item>
-                        <item name="Text" type_name="gh_string" type_code="10">IyByOiBudW1weSwgbWFuaWZvbGQzZD09My41LjUsIHNjaWtpdC1pbWFnZT09MC4yNC4wDQoiIiJTdG9uZXMgYW5kIHRvb2xwYXRocyBvZiB0aGUgcmVsaWVmOiB0aGUgWmVuIGZsb3cgcmVsaWVmICh0aGUgYXNzaWdubWVudCAzIGZsb3cgZmllbGQsDQpzY2FsZWQgdG8gdGhlIHNsYWIpIG9yLCB3aXRoIGxheW91dF9tb2RlICJpc2FybXVlbmR1bmciLCB0aGUgbW91dGggb2YgdGhlIElzYXIuDQoNCklucHV0czogIHBhbmVsX3NpemUsIHRoaWNrbmVzcywgbGluZV9zcGFjaW5nLCBmbG93X2FuZ2xlIChmbG9hdCwgaXRlbSksDQogICAgICAgICBsYXlvdXRfbW9kZSAoc3RyOiBlbXB0eSA9IHplbiwgImlzYXJtdWVuZHVuZyIpLA0KICAgICAgICAgdG9vbF9oYWxmX3dpZHRoLCBtaW5fd2FsbCAoZmxvYXQsIGl0ZW06IHRoZSBzYW1lIHNsaWRlcnMgYXMgMDYpDQpPdXRwdXRzOiBsYXlvdXQgKExheW91dCksIHRvb2xwYXRocyAoY3VydmVzIGF0IHRoZSBzbGFiIHRvcCksIGtpbmRzLCBzdG9uZXMgKHBvaW50cyksDQogICAgICAgICBpc2xhbmRzIChjbG9zZWQgY3VydmVzLCBpc2FybXVlbmR1bmcgb25seSksIHJlcG9ydA0KIiIiDQppbXBvcnQgUmhpbm8uR2VvbWV0cnkgYXMgcmcNCg0KZnJvbSBjZGYuaXNhcm11ZW5kdW5nIGltcG9ydCBpc2FybXVlbmR1bmdfbGF5b3V0DQpmcm9tIGNkZi5tYXRlcmlhbF9wcm9jZXNzZXNfMV9yZWxpZWYgaW1wb3J0IHJlbGllZl9sYXlvdXQsIHN0b25lX3BvaW50cywgdG9vbHBhdGhfY3VydmVzDQoNCmlmIHN0cihsYXlvdXRfbW9kZSBvciAiIikuc3RyaXAoKSA9PSAiaXNhcm11ZW5kdW5nIjoNCiAgICBsYXlvdXQgPSBpc2FybXVlbmR1bmdfbGF5b3V0KHBhbmVsX3NpemU9cGFuZWxfc2l6ZSwgaGFsZl93aWR0aD10b29sX2hhbGZfd2lkdGgsIG1pbl93YWxsPW1pbl93YWxsKQ0KICAgIGlzbGFuZHMgPSBbcmcuUG9seWxpbmVDdXJ2ZShbcmcuUG9pbnQzZCh4LCB5LCB0aGlja25lc3MpIGZvciB4LCB5IGluIG91dGxpbmUgKyBvdXRsaW5lWzoxXV0pDQogICAgICAgICAgICAgICBmb3Igb3V0bGluZSBpbiBsYXlvdXQuaXNsYW5kc10NCiAgICByZXBvcnQgPSBsYXlvdXQucmVwb3J0KCkNCmVsc2U6DQogICAgbGF5b3V0ID0gcmVsaWVmX2xheW91dChwYW5lbF9zaXplLCBsaW5lX3NwYWNpbmcsIGZsb3dfYW5nbGUpDQogICAgaXNsYW5kcywgcmVwb3J0ID0gW10sIHJlcHIobGF5b3V0KQ0KdG9vbHBhdGhzLCBraW5kcyA9IHRvb2xwYXRoX2N1cnZlcyhsYXlvdXQsIHRoaWNrbmVzcykNCnN0b25lcyA9IHN0b25lX3BvaW50cyhsYXlvdXQsIHRoaWNrbmVzcykNCg==</item>
+                        <item name="Text" type_name="gh_string" type_code="10">IyByOiBudW1weSwgbWFuaWZvbGQzZD09My41LjUsIHNjaWtpdC1pbWFnZT09MC4yNC4wDQoiIiJTdG9uZXMgYW5kIHRvb2xwYXRocyBvZiB0aGUgcmVsaWVmOiB0aGUgbW91dGggb2YgdGhlIElzYXIgKGlzYXJtdWVuZHVuZy5weSksIGNoZWNrZWQNCmFnYWluc3QgdGhlIHRvb2wncyBsaW1pdHMuDQoNCklucHV0czogIHBhbmVsX3NpemUsIHRoaWNrbmVzcyAoZmxvYXQsIGl0ZW0pLA0KICAgICAgICAgdG9vbF9oYWxmX3dpZHRoLCBtaW5fd2FsbCAoZmxvYXQsIGl0ZW06IHRoZSBzYW1lIHNsaWRlcnMgYXMgMDYpDQpPdXRwdXRzOiBsYXlvdXQgKElzYXJMYXlvdXQpLCB0b29scGF0aHMgKGN1cnZlcywgZWFjaCBhdCB0aGUgZGVwdGggb2YgaXRzIGxheWVyKSwga2luZHMsDQogICAgICAgICBzdG9uZXMgKHBvaW50cyksIGlzbGFuZHMgKGNsb3NlZCBjdXJ2ZXMpLCByZXBvcnQNCiIiIg0KaW1wb3J0IFJoaW5vLkdlb21ldHJ5IGFzIHJnDQoNCmZyb20gY2RmLmlzYXJtdWVuZHVuZyBpbXBvcnQgaXNhcm11ZW5kdW5nX2xheW91dA0KZnJvbSBjZGYubWF0ZXJpYWxfcHJvY2Vzc2VzXzFfcmVsaWVmIGltcG9ydCBzdG9uZV9wb2ludHMsIHRvb2xwYXRoX2N1cnZlcw0KDQpsYXlvdXQgPSBpc2FybXVlbmR1bmdfbGF5b3V0KHBhbmVsX3NpemU9cGFuZWxfc2l6ZSwgaGFsZl93aWR0aD10b29sX2hhbGZfd2lkdGgsIG1pbl93YWxsPW1pbl93YWxsKQ0KdG9vbHBhdGhzLCBraW5kcyA9IHRvb2xwYXRoX2N1cnZlcyhsYXlvdXQsIHRoaWNrbmVzcykNCnN0b25lcyA9IHN0b25lX3BvaW50cyhsYXlvdXQsIHRoaWNrbmVzcykNCmlzbGFuZHMgPSBbcmcuUG9seWxpbmVDdXJ2ZShbcmcuUG9pbnQzZCh4LCB5LCB0aGlja25lc3MpIGZvciB4LCB5IGluIG91dGxpbmUgKyBvdXRsaW5lWzoxXV0pDQogICAgICAgICAgIGZvciBvdXRsaW5lIGluIGxheW91dC5pc2xhbmRzXQ0KcmVwb3J0ID0gbGF5b3V0LnJlcG9ydCgpDQo=</item>
                         <item name="Title" type_name="gh_string" type_code="10">relief_layout</item>
                       </items>
                       <chunks count="1">
@@ -1191,7 +941,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="10">
+            <chunk name="Object" index="7">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -1240,7 +990,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="11">
+            <chunk name="Object" index="8">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -1274,14 +1024,14 @@
                         <item name="Max" type_name="gh_double" type_code="6">1</item>
                         <item name="Min" type_name="gh_double" type_code="6">0.1</item>
                         <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">1</item>
+                        <item name="Value" type_name="gh_double" type_code="6">0.6</item>
                       </items>
                     </chunk>
                   </chunks>
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="12">
+            <chunk name="Object" index="9">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -1322,7 +1072,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="13">
+            <chunk name="Object" index="10">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -1363,7 +1113,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="14">
+            <chunk name="Object" index="11">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -1797,7 +1547,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="15">
+            <chunk name="Object" index="12">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -1846,7 +1596,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="16">
+            <chunk name="Object" index="13">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -1880,14 +1630,14 @@
                         <item name="Max" type_name="gh_double" type_code="6">0.5</item>
                         <item name="Min" type_name="gh_double" type_code="6">0.08</item>
                         <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">0.2</item>
+                        <item name="Value" type_name="gh_double" type_code="6">0.1</item>
                       </items>
                     </chunk>
                   </chunks>
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="17">
+            <chunk name="Object" index="14">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -2242,7 +1992,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="18">
+            <chunk name="Object" index="15">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -2291,7 +2041,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="19">
+            <chunk name="Object" index="16">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -2488,7 +2238,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="20">
+            <chunk name="Object" index="17">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -2686,7 +2436,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="21">
+            <chunk name="Object" index="18">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -2720,14 +2470,14 @@
                         <item name="Max" type_name="gh_double" type_code="6">0.8</item>
                         <item name="Min" type_name="gh_double" type_code="6">0.1</item>
                         <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">0.8</item>
+                        <item name="Value" type_name="gh_double" type_code="6">0.4</item>
                       </items>
                     </chunk>
                   </chunks>
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="22">
+            <chunk name="Object" index="19">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -2761,14 +2511,14 @@
                         <item name="Max" type_name="gh_double" type_code="6">3</item>
                         <item name="Min" type_name="gh_double" type_code="6">0</item>
                         <item name="SnapCount" type_name="gh_int32" type_code="3">0</item>
-                        <item name="Value" type_name="gh_double" type_code="6">1.4</item>
+                        <item name="Value" type_name="gh_double" type_code="6">1.5</item>
                       </items>
                     </chunk>
                   </chunks>
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="23">
+            <chunk name="Object" index="20">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -2809,7 +2559,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="24">
+            <chunk name="Object" index="21">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -2850,7 +2600,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="25">
+            <chunk name="Object" index="22">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -2891,7 +2641,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="26">
+            <chunk name="Object" index="23">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -3528,7 +3278,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="27">
+            <chunk name="Object" index="24">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -3577,7 +3327,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="28">
+            <chunk name="Object" index="25">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -3855,7 +3605,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="29">
+            <chunk name="Object" index="26">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -3904,7 +3654,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="30">
+            <chunk name="Object" index="27">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -4062,7 +3812,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="31">
+            <chunk name="Object" index="28">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">2e78987b-9dfb-42a2-8b76-3923ac8bd91a</item>
                 <item name="Name" type_name="gh_string" type_code="10">Boolean Toggle</item>
@@ -4093,7 +3843,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="32">
+            <chunk name="Object" index="29">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">a8b97322-2d53-47cd-905e-b932c3ccd74e</item>
                 <item name="Name" type_name="gh_string" type_code="10">Button</item>
@@ -4125,7 +3875,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="33">
+            <chunk name="Object" index="30">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">2e78987b-9dfb-42a2-8b76-3923ac8bd91a</item>
                 <item name="Name" type_name="gh_string" type_code="10">Boolean Toggle</item>
@@ -4156,7 +3906,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="34">
+            <chunk name="Object" index="31">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">2e78987b-9dfb-42a2-8b76-3923ac8bd91a</item>
                 <item name="Name" type_name="gh_string" type_code="10">Boolean Toggle</item>
@@ -4187,7 +3937,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="35">
+            <chunk name="Object" index="32">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -4741,7 +4491,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="36">
+            <chunk name="Object" index="33">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -4790,7 +4540,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="37">
+            <chunk name="Object" index="34">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">5a2b0735-ba98-4b7d-a7d3-c1dfc04475ad</item>
                 <item name="Name" type_name="gh_string" type_code="10">Trigger</item>
@@ -4823,7 +4573,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="38">
+            <chunk name="Object" index="35">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">57da07bd-ecab-415d-9d86-af36d7073abc</item>
                 <item name="Name" type_name="gh_string" type_code="10">Number Slider</item>
@@ -4864,7 +4614,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="39">
+            <chunk name="Object" index="36">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">2e78987b-9dfb-42a2-8b76-3923ac8bd91a</item>
                 <item name="Name" type_name="gh_string" type_code="10">Boolean Toggle</item>
@@ -4895,7 +4645,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="40">
+            <chunk name="Object" index="37">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">719467e6-7cf5-4848-99b0-c5dd57e5442c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Python 3 Script</item>
@@ -4925,7 +4675,7 @@
                           <X>574</X>
                           <Y>1462</Y>
                           <W>139</W>
-                          <H>104</H>
+                          <H>124</H>
                         </item>
                         <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
                           <X>660</X>
@@ -4934,17 +4684,18 @@
                       </items>
                     </chunk>
                     <chunk name="ParameterData">
-                      <items count="8">
-                        <item name="InputCount" type_name="gh_int32" type_code="3">5</item>
+                      <items count="9">
+                        <item name="InputCount" type_name="gh_int32" type_code="3">6</item>
                         <item name="InputId" index="0" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="1" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="2" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="3" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="InputId" index="4" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
+                        <item name="InputId" index="5" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                         <item name="OutputCount" type_name="gh_int32" type_code="3">1</item>
                         <item name="OutputId" index="0" type_name="gh_guid" type_code="9">08908df5-fa14-4982-9ab2-1aa0927566aa</item>
                       </items>
-                      <chunks count="6">
+                      <chunks count="7">
                         <chunk name="InputParam" index="0">
                           <items count="13">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
@@ -5140,6 +4891,45 @@
                             </chunk>
                           </chunks>
                         </chunk>
+<chunk name="InputParam" index="5">
+                          <items count="13">
+                            <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">true</item>
+                            <item name="Description" type_name="gh_string" type_code="10">rhinoscriptsyntax geometry</item>
+                            <item name="InstanceGuid" type_name="gh_guid" type_code="9">cd79084d-e33e-452e-b1b2-6e83ee093ec3</item>
+                            <item name="Name" type_name="gh_string" type_code="10">layout</item>
+                            <item name="NickName" type_name="gh_string" type_code="10">layout</item>
+                            <item name="Optional" type_name="gh_bool" type_code="1">true</item>
+                            <item name="ScriptParamAccess" type_name="gh_int32" type_code="3">0</item>
+                            <item name="ScriptParameterVersion" type_name="gh_int32" type_code="3">2</item>
+                            <item name="ShowTypeHints" type_name="gh_bool" type_code="1">true</item>
+                            <item name="Source" index="0" type_name="gh_guid" type_code="9">d239624b-fd2b-4509-8553-7d170243c17e</item>
+                            <item name="SourceCount" type_name="gh_int32" type_code="3">1</item>
+                            <item name="ToolTip" type_name="gh_string" type_code="10"></item>
+                            <item name="TypeHintID" type_name="gh_guid" type_code="9">1c282eeb-dd16-439f-94e4-7d92b542fe8b</item>
+                          </items>
+                          <chunks count="2">
+                            <chunk name="Attributes">
+                              <items count="2">
+                                <item name="Bounds" type_name="gh_drawing_rectanglef" type_code="35">
+                                  <X>576</X>
+                                  <Y>1564</Y>
+                                  <W>73</W>
+                                  <H>20</H>
+                                </item>
+                                <item name="Pivot" type_name="gh_drawing_pointf" type_code="31">
+                                  <X>612</X>
+                                  <Y>1574</Y>
+                                </item>
+                              </items>
+                            </chunk>
+                            <chunk name="ConverterData">
+                              <items count="2">
+                                <item name="AssemblyName" type_name="gh_string" type_code="10">System.Private.CoreLib</item>
+                                <item name="TypeName" type_name="gh_string" type_code="10">System.Object</item>
+                              </items>
+                            </chunk>
+                          </chunks>
+                        </chunk>
                         <chunk name="OutputParam" index="0">
                           <items count="12">
                             <item name="AllowTreeAccess" type_name="gh_bool" type_code="1">false</item>
@@ -5185,7 +4975,7 @@
                         <item name="MarshGuids" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshInputs" type_name="gh_bool" type_code="1">true</item>
                         <item name="MarshOutputs" type_name="gh_bool" type_code="1">true</item>
-                        <item name="Text" type_name="gh_string" type_code="10">IyByOiBudW1weSwgbWFuaWZvbGQzZD09My41LjUsIHNjaWtpdC1pbWFnZT09MC4yNC4wDQoiIiJUaGUgY2xheSBhcyBhIG1lc2gsIGNvbG91cmVkIGRhcmtlciB0aGUgZGVlcGVyIGl0IGxpZXMuDQoNCk1lc2hlZCBvbmNlIHBlciBuZXcgdm9sdW1lLiBXaGlsZSBjYXJ2aW5nIChjYXJ2aW5nID0gVHJ1ZSkgYSBjb2Fyc2UgcHJldmlldw0Kd2l0aCBhYm91dCBhIHF1YXJ0ZXIgb2YgdGhlIHRyaWFuZ2xlczsgdGhlIGZ1bGwgbWVzaCB3aGVuIHBhdXNlZCBvciBmaW5pc2hlZC4NCg0KSW5wdXRzOiAgdm9sdW1lIChpdGVtKSwgY2FydmluZyAoYm9vbCksIHRoaWNrbmVzcywgc2hhZGVfZGVwdGggKGZsb2F0LCBpdGVtKSwgc21vb3RoIChib29sLCBpdGVtKQ0KT3V0cHV0czogbWVzaA0KIiIiDQppbXBvcnQgc2NyaXB0Y29udGV4dCBhcyBzYw0KDQpmcm9tIGNkZi5tYXRlcmlhbF9wcm9jZXNzZXNfMV9yZWxpZWYgaW1wb3J0IHJlbGllZl9tZXNoDQoNCm1lc2ggPSBOb25lDQppZiB2b2x1bWUgaXMgbm90IE5vbmU6DQogICAgbW9kZSA9ICJzbW9vdGgiIGlmIHNtb290aCBlbHNlICJ2b3hlbHMiDQogICAgc2V0dGluZ3MgPSAobW9kZSwgYm9vbChjYXJ2aW5nKSwgdGhpY2tuZXNzLCBzaGFkZV9kZXB0aCkNCiAgICBrZXkgPSAiY2xheS1yZWxpZWYtbWVzaC17fSIuZm9ybWF0KGdoZW52LkNvbXBvbmVudC5JbnN0YW5jZUd1aWQpDQogICAgY2FjaGVkID0gc2Muc3RpY2t5LmdldChrZXkpDQogICAgIyBLZWVwIHRoZSB2b2x1bWUgaXRzZWxmOiBhIG5ldyB2b2x1bWUgKG5ldyBzdGVwLCByZXNldCkgaXMgYSBuZXcgb2JqZWN0Lg0KICAgIGlmIGNhY2hlZCBpcyBOb25lIG9yIGNhY2hlZFswXSBpcyBub3Qgdm9sdW1lIG9yIGNhY2hlZFsxXSAhPSBzZXR0aW5nczoNCiAgICAgICAgbWVzaCA9IHJlbGllZl9tZXNoKHZvbHVtZSwgdGhpY2tuZXNzLCBzaGFkZV9kZXB0aCwgbW9kZSwgY29hcnNlPWJvb2woY2FydmluZykpDQogICAgICAgIGNhY2hlZCA9ICh2b2x1bWUsIHNldHRpbmdzLCBtZXNoKQ0KICAgICAgICBzYy5zdGlja3lba2V5XSA9IGNhY2hlZA0KICAgIG1lc2ggPSBjYWNoZWRbMl0NCg==</item>
+                        <item name="Text" type_name="gh_string" type_code="10">IyByOiBudW1weSwgbWFuaWZvbGQzZD09My41LjUsIHNjaWtpdC1pbWFnZT09MC4yNC4wDQoiIiJUaGUgY2xheSBhcyBhIG1lc2gsIGNvbG91cmVkIGFzIGEgbWFwIGJ5IHRoZSBsYXlvdXQ6IHdhdGVyIGJsdWUgYnkgZGVwdGgsIGlzbGFuZA0KZ3JlZW4sIHN0b25lcyBhbmQgZ3JhdmVsIGdyZXksIHN0cmF0YSBvbiB0aGUgc2lkZXMuIFdpdGggdGhlIGxheW91dCBpbnB1dCB1bndpcmVkLA0KcGxhaW4gY2xheSwgZGFya2VyIHRoZSBkZWVwZXIgaXQgbGllcy4NCg0KTWVzaGVkIG9uY2UgcGVyIG5ldyB2b2x1bWUuIFdoaWxlIGNhcnZpbmcgKGNhcnZpbmcgPSBUcnVlKSBhIGNvYXJzZSBwcmV2aWV3DQp3aXRoIGFib3V0IGEgcXVhcnRlciBvZiB0aGUgdHJpYW5nbGVzOyB0aGUgZnVsbCBtZXNoIHdoZW4gcGF1c2VkIG9yIGZpbmlzaGVkLg0KDQpJbnB1dHM6ICB2b2x1bWUgKGl0ZW0pLCBjYXJ2aW5nIChib29sKSwgdGhpY2tuZXNzLCBzaGFkZV9kZXB0aCAoZmxvYXQsIGl0ZW0pLCBzbW9vdGggKGJvb2wsIGl0ZW0pLA0KICAgICAgICAgbGF5b3V0IChpdGVtLCBvcHRpb25hbCkNCk91dHB1dHM6IG1lc2gNCiIiIg0KaW1wb3J0IHNjcmlwdGNvbnRleHQgYXMgc2MNCg0KZnJvbSBjZGYubWF0ZXJpYWxfcHJvY2Vzc2VzXzFfcmVsaWVmIGltcG9ydCByZWxpZWZfbWVzaA0KDQptZXNoID0gTm9uZQ0KaWYgdm9sdW1lIGlzIG5vdCBOb25lOg0KICAgIG1vZGUgPSAic21vb3RoIiBpZiBzbW9vdGggZWxzZSAidm94ZWxzIg0KICAgIGNvbG91cnMgPSBsYXlvdXQuY29sb3VycyBpZiBsYXlvdXQgaXMgbm90IE5vbmUgZWxzZSBOb25lDQogICAgc2V0dGluZ3MgPSAobW9kZSwgYm9vbChjYXJ2aW5nKSwgdGhpY2tuZXNzLCBzaGFkZV9kZXB0aCwgaWQobGF5b3V0KSkNCiAgICBrZXkgPSAiY2xheS1yZWxpZWYtbWVzaC17fSIuZm9ybWF0KGdoZW52LkNvbXBvbmVudC5JbnN0YW5jZUd1aWQpDQogICAgY2FjaGVkID0gc2Muc3RpY2t5LmdldChrZXkpDQogICAgIyBLZWVwIHRoZSB2b2x1bWUgaXRzZWxmOiBhIG5ldyB2b2x1bWUgKG5ldyBzdGVwLCByZXNldCkgaXMgYSBuZXcgb2JqZWN0Lg0KICAgIGlmIGNhY2hlZCBpcyBOb25lIG9yIGNhY2hlZFswXSBpcyBub3Qgdm9sdW1lIG9yIGNhY2hlZFsxXSAhPSBzZXR0aW5nczoNCiAgICAgICAgbWVzaCA9IHJlbGllZl9tZXNoKHZvbHVtZSwgdGhpY2tuZXNzLCBzaGFkZV9kZXB0aCwgbW9kZSwgY29hcnNlPWJvb2woY2FydmluZyksIGNvbG91cnM9Y29sb3VycykNCiAgICAgICAgY2FjaGVkID0gKHZvbHVtZSwgc2V0dGluZ3MsIG1lc2gpDQogICAgICAgIHNjLnN0aWNreVtrZXldID0gY2FjaGVkDQogICAgbWVzaCA9IGNhY2hlZFsyXQ0K</item>
                         <item name="Title" type_name="gh_string" type_code="10">relief_mesh</item>
                       </items>
                       <chunks count="1">
@@ -5211,7 +5001,7 @@
                 </chunk>
               </chunks>
             </chunk>
-            <chunk name="Object" index="41">
+            <chunk name="Object" index="38">
               <items count="2">
                 <item name="GUID" type_name="gh_guid" type_code="9">59e0b89a-e487-49f8-bab8-b5bab16be14c</item>
                 <item name="Name" type_name="gh_string" type_code="10">Panel</item>
@@ -5226,13 +5016,17 @@
                     <item name="Optional" type_name="gh_bool" type_code="1">false</item>
                     <item name="ScrollRatio" type_name="gh_double" type_code="6">0</item>
                     <item name="SourceCount" type_name="gh_int32" type_code="3">0</item>
-                    <item name="UserText" type_name="gh_string" type_code="10">CLAY RELIEF -- Assignment 4
+                    <item name="UserText" type_name="gh_string" type_code="10">CLAY RELIEF -- Assignment 4: a block cut from the Isar valley
 
-layout_mode (yellow panel): 'isarmuendung' for the mouth of the Isar, empty for the Zen flow relief.
-The Isarmuendung layout has no seed: every feature follows a rule (src/cdf/isarmuendung.py, top of the file). Validated in output/isarmuendung/validation.txt.
+The tray is a block cut out of the valley where the Isar meets the Danube, like a geography block diagram: the top is the map, and the rivers run out through the faces, so each side shows a river section. Seven rules, no seed: top of src/cdf/isarmuendung.py. Check: relief_layout report (and output/isarmuendung/validation.txt).
 
-The Isar layout was validated with the slider values as saved here: tool 0.5 x 0.4, min_wall 0.3, impact_depth 0.6, impact_angle 0, rim_fraction 0.6. Change them and the layout is checked again (relief_layout report).
+Rivers are cut in layers (passes 0.5 apart, each layer two passes narrower and 0.35 deeper): Danube 4 layers, Isar 3, side arm 2. In bends each layer shifts to the outside: a steep cut bank, a gentle point bar. Gravel bars on the inside of bends, coarse to fine.
 
+relief_mesh colours the clay as a map from the layout: water blue by depth, island green, stones grey, high-water lines dark; the sides show the strata. Unwire its layout input for the plain clay shading.
+
+Saved slider values are the ones the layout was checked with: tool 0.5 x 0.4, min_wall 0.3, taper 1.5, impact_depth 0.6, impact_angle 0, rim_fraction 0.6. tool_half_width and min_wall re-run the check; impact_depth does not.
+
+voxel_size 0.1 for the final render (0.2 is faster while testing).
 Carve: Instant, or switch on the Timer and Run. reset starts again.
 stroke_tool is disabled (display only, slow): enable it to see the swept tool.</item>
                   </items>
@@ -5243,7 +5037,7 @@ stroke_tool is disabled (display only, slow): enable it to see the swept tool.</
                           <X>-150</X>
                           <Y>120</Y>
                           <W>340</W>
-                          <H>330</H>
+                          <H>470</H>
                         </item>
                         <item name="MarginLeft" type_name="gh_int32" type_code="3">0</item>
                         <item name="MarginRight" type_name="gh_int32" type_code="3">0</item>
